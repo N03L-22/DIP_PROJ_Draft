@@ -40,7 +40,7 @@ def medium_slide(sid, eyebrow, title, figures, physics, data, result):
 # ---------------------------------------------------------------- slides written here
 NEW = {}
 NEW["method"] = f"""<section id="method"><p class="eyebrow">HOW WE TESTED IT</p>
-<h2>Model the damage, try every method, check on real photographs</h2>
+<h2>Model, try every method, check on real photos</h2>
 <div class="pflow">{chain(box('Model the damage','one equation per medium'), box('Make pictures','made-up pairs + real photo pairs'), box('About 40 methods','contrast, colour, veil removal, deblur; DCP is the baseline'), box('Score','PSNR (dB), SSIM; gain over doing nothing'))}</div>
 <div class="pdown"><p>↓</p></div>
 <div class="pflow">{chain(box('Every method, every medium','whole picture and tile by tile','good'), box('Same ranking?','made-up against real','good'), box('Look inside','order, steps, theory limits','good'), box('Fill the gaps','our own plastic photographs','good'))}</div>
@@ -61,12 +61,12 @@ NEW["raindrops"] = medium_slide("raindrops", "MEDIUM 3 · RAIN ON GLASS", "Raind
     "Each drop acts like a tiny lens and <i>replaces</i> a small patch of the scene. The rest of the picture is almost unchanged.",
     "58 real pairs (RainDrop dataset: the same pane with and without drops).",
     "Every step loses <b>1.3 to 3.5 dB</b>; working tile by tile is worse (up to −9 dB). Keep the photo; it needs inpainting.")
-NEW["plastic"] = medium_slide("plastic", "MEDIUM 4 · PLASTIC OVER THE LENS, PART COVERED", "Half the lens covered: our adaptive sharpening is the only step that helps",
+NEW["plastic"] = medium_slide("plastic", "MEDIUM 4 · PLASTIC OVER THE LENS, PART COVERED", "Half-covered lens: only our sharpening helps",
     [("ba_plastic_half.jpg", "Our photo, plastic over half the lens: before, adaptive sharpening, aligned reference")],
     "Dims, tints and <b>blurs</b>: I = t·κ·(h ∗ J) + A(1−t). Here only part of the picture is behind the sheet.",
     "Our own: 8 outdoor scenes, phone held by hand; reference aligned with SIFT + RANSAC. No public set exists.",
     "None of 23 existing methods beats doing nothing. Ours sharpens each place only as much as it lost: <b>+0.25 dB, 6 of 8 scenes</b> (+1.4 here).")
-NEW["layers"] = medium_slide("layers", "MEDIUM 4 · PLASTIC OVER THE WHOLE LENS, 1 OR 2 LAYERS", "Whole lens or stacked sheets: plain unsharp masking works",
+NEW["layers"] = medium_slide("layers", "MEDIUM 4 · PLASTIC OVER THE WHOLE LENS, 1 OR 2 LAYERS", "Whole lens or two layers: unsharp mask works",
     [("ba_plastic_whole.jpg", "Whole lens covered (outdoor)"), ("ba_plastic_layers.jpg", "Two layers of sheet (indoor)")],
     "The blur is everywhere, so one sharpening strength suits the whole picture. A second layer roughly doubles the blur.",
     "8 outdoor scenes (whole lens) + a new indoor set: 4 plastic sheets, 1 or 2 layers (5 of 7 shots aligned).",
@@ -102,6 +102,7 @@ PLAIN = {
  "theory": "Where our equations are exactly right (computer-made pictures), theory predicts the measurements perfectly; on real ones it needs small corrections.",
  "generalise": "Set to mild strength, our plastic model picks the right repair for both kinds of photo. It misses one thing: real plastic lets some light through unblurred.",
  "agreement": "Computer-made pictures are a good stand-in only when they copy the real mechanism (drops that hide patches, a mild blur).",
+ "conclusions": "Fix haze with DCP plus a contrast step; leave milky water and raindrops alone; sharpen plastic, gently everywhere or adaptively when only part is covered.",
  "ceiling": "Even perfect steps stay far from the best possible, because t and A must be guessed from one photo. Better guesses, not more steps, would close the gap.",
 }
 
@@ -131,8 +132,8 @@ NOTES = {
 # ---------------------------------------------------------------- styles
 EXTRA = """
 html,body{margin:0;background:#E9E6DE}
-section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;margin:0 auto;padding:96px 128px 112px;gap:26px}
-section::after{bottom:34px}
+section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;margin:0 auto;padding:90px 128px 84px;gap:26px}
+section::after{bottom:22px;right:40px;width:60px}
 #cover,#thanks{background:#EAF2F1}
 #ceiling{background:#F3ECE3}
 .plain{margin-top:auto;background:#EAF2F1;border-left:8px solid var(--teal);border-radius:10px;padding:16px 26px}
@@ -158,13 +159,17 @@ tr:nth-child(even) td{background:#FBFAF6}
 #pipelines .pbox{flex:0 0 250px;padding:8px 14px}#pipelines .parrow{width:34px}#pipelines{gap:20px}
 .barow{display:flex;gap:28px;justify-content:center;align-items:flex-start}
 .bafig{display:flex;flex-direction:column;gap:6px;align-items:center}
-.bafig img{max-height:470px;max-width:1664px;border-radius:10px;border:2px solid var(--line)}
+.bafig img{max-height:500px;max-width:1664px;border-radius:10px;border:2px solid var(--line)}
 #layers .bafig img{max-height:430px;max-width:810px}
 #water .barow{flex-direction:column;align-items:center;gap:6px}
 #water .bafig{flex-direction:row;gap:18px;align-items:center}
-#water .bafig img{max-height:262px}
+#water .bafig img{max-height:300px}
 #water .cap{width:300px}
 .cap{font-size:22px;color:var(--soft)}
+img.figure{width:auto!important;max-width:100%;align-self:center;background:none;border:2px solid var(--line)}
+#generalise img.figure{height:400px!important}
+#question .card .lab{font-size:28px}
+#question .card .tit{font-size:36px}
 .mcards{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;margin-top:auto}
 .mcard{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:14px 20px}
 .mcard.res{background:#EAF2F1;border-color:#A9CFC9}
@@ -195,7 +200,7 @@ def slide(sid):
         h = h.replace(' class="dark"', "").replace('class="dark" ', "")
         for a, b in [("#E9EEF5", "#1F2937"), ("#B9C4D6", "#4A5568"), ("#D5DEEA", "#4A5568"), ("#22335A", "#ECE8DE"), ("#4FA3B3", "#1F6F7F")]:
             h = h.replace(a, b)
-        h = h.replace('<p class="lab"></p>', '<p class="lab sub">DCP</p>').replace('style="height:420px">', 'style="height:330px">')
+        h = h.replace('<p class="lab"></p>', '<p class="lab sub">DCP</p>')
         h = re.sub(r"<aside>.*?</aside>", "", h, flags=re.S)
         if sid == "ceiling":
             h = h.replace('<p class="hi" style="font-size:36px">', '<p style="font-size:28px">Our pipelines still beat the published orders on real haze by 0.2 to 0.5 dB; mathematically better inverses help only made-up pictures.</p>\n<p class="hi" style="font-size:36px">')

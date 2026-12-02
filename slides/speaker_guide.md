@@ -27,7 +27,7 @@ So, the question is simple. When a photo is spoiled by fog, by muddy water, by r
 
 All four media follow one simple equation. The picture we see, I, is part of the clean scene, t times J, plus some glow from the medium, A times one minus t. t is how much light gets through, A is the colour of the fog or water. For haze, t falls with distance. For water, each colour has its own t, and red disappears first. Drops on glass hide small patches. Plastic also adds blur. If we knew t and A, we could just reverse the equation. The real problem is that t and A are unknown, and every method has to guess them from one single photo.
 
-## Slide 4 · Model the damage, try every method, check on real photographs  
+## Slide 4 · Model, try every method, check on real photos  
 *Presenter 1 · 1:50 to 2:40 (50 s, 91 words)*
 
 This is how we worked. First, we wrote a model of the damage for each medium. Then we made pictures, both on the computer, where we know the exact answer, and real photo pairs. We built about forty repair methods and scored every method on every medium, using PSNR and SSIM, always compared with doing nothing. Then we checked whether the computer pictures rank the methods in the same order as the real ones. Whenever the two disagreed, we went back and corrected our model. That loop drove the whole project.
@@ -37,7 +37,7 @@ This is how we worked. First, we wrote a model of the damage for each medium. Th
 
 For real data we used public sets with a clean twin of every spoiled photo: 185 haze pairs, 120 tank water pairs where milk is added step by step, and 58 raindrop pairs. For plastic, no public data exists, so we photographed it ourselves: eight outdoor scenes with the sheet over half or the whole lens, and later an indoor set with one and two layers.
 
-## Slide 6 · Only haze is clearly repairable; DCP fails wherever its assumption fails  
+## Slide 6 · Only haze is clearly repairable; DCP often hurts  
 *Presenter 1 · 3:20 to 4:10 (50 s, 73 words)*
 
 Here is the overall result on real pictures. Bars to the right mean better than doing nothing, bars to the left mean worse. Only haze is clearly repairable: the best method gains nearly 2.8 decibels. For tank water, raindrops and half-covered plastic, nothing beats simply leaving the photo alone. And the orange bars show DCP: it loses three to ten decibels wherever its assumption fails. Now my teammate will go through each medium.
@@ -57,12 +57,12 @@ Now water. Our computer-made sea water has a blue-green cast, and the top row sh
 
 Raindrops on glass are even simpler to explain. Each drop works like a tiny lens and hides the patch behind it. A filter cannot invent what is hidden. Every method we tried lost between 1.3 and 3.5 decibels, and working tile by tile was even worse. So for raindrops, keep the photo as it is.
 
-## Slide 10 · Half the lens covered: our adaptive sharpening is the only step that helps  
+## Slide 10 · Half-covered lens: only our sharpening helps  
 *Presenter 2 · 6:40 to 7:35 (55 s, 91 words)*
 
 Plastic was the hardest case. When the sheet covers only half the lens, one side is blurred and the other side is still sharp. Normal sharpening strong enough for the blurred side over-sharpens the sharp side. So none of the 23 existing methods beat doing nothing. From this we designed our own adaptive sharpening: it measures how much detail each place lost, compared with the sharp part, and adds back only that much. It is the only step that helped, plus 0.25 decibels on average, better on six of eight scenes.
 
-## Slide 11 · Whole lens or stacked sheets: plain unsharp masking works  
+## Slide 11 · Whole lens or two layers: unsharp mask works  
 *Presenter 2 · 7:35 to 8:20 (45 s, 63 words)*
 
 When the plastic covers the whole lens, the blur is the same everywhere. Then plain unsharp masking works well, as you can see in both examples. We also tested a new indoor set with one and two layers of sheet. A second layer roughly doubles the blur, but the same step still helps: plus 1.06 decibels with one layer and 0.84 with two.
@@ -72,17 +72,17 @@ When the plastic covers the whole lens, the blur is the same everywhere. Then pl
 
 This slide is the practical answer of our project. For each medium, the steps to apply, with the score after every step. Green is where to stop, red is a step that makes it worse, and violet is our own operation. Haze needs three steps, sea water two, the tank one, raindrops zero, and plastic one. Never more than three. We also found that the order of the steps matters more than their settings. Now my teammate will compare our approximations with theory and the literature.
 
-## Slide 13 · DCP’s prior holds on only about half of each clear picture  
+## Slide 13 · DCP’s prior holds on only half of each picture  
 *Presenter 3 · 9:05 to 9:50 (45 s, 73 words)*
 
 Thank you. First, we checked the key assumption from the literature. He and others, in 2011, reported that in clear outdoor photos about 90 percent of pixels have a dark channel below 0.1. On our clear photos it is only 41 to 62 percent. So DCP sees fog that is not really there and darkens the picture. This explains why DCP alone is not enough and why the brightness step after it helps.
 
-## Slide 14 · On made-up pictures theory is exact; real damage needs refinement  
+## Slide 14 · Theory: exact on made-up pictures, close on real  
 *Presenter 3 · 9:50 to 10:35 (45 s, 70 words)*
 
 Next, theory. Looking at the frequencies of a picture, our equations predict exactly how much detail survives: haze multiplies every frequency by t, water does it per colour, plastic removes fine detail first. On computer-made pictures the predictions match the measurements exactly. For haze with depth and for raindrops, we needed a refined formula. On 185 real haze pairs, two different ways of estimating t agree well, with correlation 0.79.
 
-## Slide 15 · The mild model ranks methods right everywhere; real sheets keep an unscattered share  
+## Slide 15 · Plastic model: right ranking, one missing term  
 *Presenter 3 · 10:35 to 11:30 (55 s, 88 words)*
 
 We also asked: does our plastic model work for both kinds of photos, half-covered and layered? Three checks. First, the frequency curve: real plastic never loses all the fine detail. Part of the light passes through the sheet without blur, and our model does not have that term. Second, theory says two identical sheets should square the effect. This held for one sheet type and not for the other. Third, at mild strength our model ranks the methods almost like all four real sets, between 0.75 and 0.86.
@@ -92,7 +92,7 @@ We also asked: does our plastic model work for both kinds of photos, half-covere
 
 So, can computer-made pictures replace real ones? Only when they copy the real mechanism. Once our raindrop model became droplets only, the ranking matched real photos very well, 0.85. For haze it is only fair, and on the same scene very good. For plastic, the mild model agrees, but the medium one gives the opposite order. So results on computer-made pictures alone can mislead.
 
-## Slide 17 · 13 to 26 dB separate our best chains from the true inverse  
+## Slide 17 · Our best chains are 13 to 26 dB below the ideal  
 *Presenter 3 · 12:15 to 13:00 (45 s, 73 words)*
 
 How far are we from the best possible? On computer-made pictures, where t and A are known, the perfect inverse reaches 31 to 46 decibels, but our best chains reach only 13 to 18. Our pipelines are still slightly better than the published ones on real haze, and even mathematically better inverses help only on computer-made pictures. So the limit is guessing t and A from one photo, not the number of steps.
