@@ -117,8 +117,8 @@ tr:nth-child(even) td{background:#FBFAF6}
 .pdown{display:flex;justify-content:flex-end;padding-right:12%}.pdown p{font-size:36px;color:var(--teal);font-weight:600;line-height:1}
 #method .pbox{min-height:110px}
 .pgrid{display:flex;flex-direction:column;gap:10px}
-.prow{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:stretch}.plab{display:flex;flex-direction:column;justify-content:center}
-#pipelines .pbox{flex:0 0 250px;padding:8px 14px}#pipelines .parrow{width:34px}#pipelines{gap:20px}
+.prow{display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:stretch}.plab{display:flex;flex-direction:column;justify-content:center}
+#pipelines .pbox{flex:0 0 232px;padding:8px 14px}#pipelines .parrow{width:34px}#pipelines{gap:20px}
 .barow{display:flex;gap:28px;justify-content:center;align-items:flex-start}
 .bafig{display:flex;flex-direction:column;gap:6px;align-items:center}
 .bafig img{max-height:500px;max-width:1664px;border-radius:10px;border:2px solid var(--line)}
@@ -142,7 +142,9 @@ img.figure{width:auto!important;max-width:100%;align-self:center;background:none
 .people{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;flex:1}
 .person{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;gap:6px}
 .pn{font-family:'Space Grotesk',Arial,sans-serif;font-size:38px;font-weight:600;color:var(--dark)}.pr{font-size:24px;color:var(--soft)}
-.po{font-size:28px;font-weight:600;color:var(--teal);margin-top:6px}.pl{font-size:26px;line-height:1.4;padding-left:30px;margin:0}.pl li{margin-bottom:8px}
+.po{font-size:28px;font-weight:600;color:var(--teal);margin-top:6px}.pl{font-size:30px;line-height:1.45;padding-left:32px;margin:0}
+.person .po{font-size:30px;margin:4px 0 8px}
+.person .pn{font-size:42px}.pl li{margin-bottom:8px}
 .icards{display:grid;gap:24px}.icards.two{grid-template-columns:1fr 1fr}.icards.grid2{grid-template-columns:1fr 1fr;flex:1}
 .icard{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 28px;display:flex;flex-direction:column;gap:10px}
 .it{font-family:'Space Grotesk',Arial,sans-serif;font-size:36px;font-weight:600;color:var(--dark)}.ix{font-size:28px;line-height:1.4;color:#1F2937}
@@ -165,11 +167,11 @@ img.strip{width:1664px;max-width:100%;height:auto;align-self:center;border-radiu
 <h2>Shared phases, one owner per medium</h2>
 <div class="together"><p><b>All three, together:</b> planned the made-up (synthetic) damage models · photographed the plastic sets · planned and reviewed the real-data experiments</p></div>
 <div class="people">
-<div class="person"><p class="pn">Noel Alex Jacob</p><p class="pr">2025201085</p><p class="po">Owns: data, and haze end to end</p><ul class="pl"><li>Collected and curated most datasets: 4 real haze sets, NYU depth, TUB tank water, UIEB, RainDrop, RESIDE</li><li>Haze model, DCP baseline, the 3-step haze pipeline, real-haze tests</li><li>Code integration and the reports</li></ul></div>
-<div class="person"><p class="pn">Shaik Areesh</p><p class="pr">2026909008</p><p class="po">Owns: water and glass end to end</p><ul class="pl"><li>Water and milky-water models, tank (TUB) experiments, colour-correction pipeline</li><li>Raindrop model and raindrop experiments</li><li>Code clean-up: pruned the noisy sweeps and chains</li></ul></div>
-<div class="person"><p class="pn">Sri Harshit K</p><p class="pr">2024102022</p><p class="po">Owns: plastic end to end</p><ul class="pl"><li>Plastic photographs: outdoor half / whole lens, indoor 1 and 2 layers</li><li>Evaluation script for the photographs, alignment and scoring</li><li>Partial-coverage model, adaptive sharpening, generalisation check</li></ul></div>
+<div class="person"><p class="pn">Noel Alex Jacob</p><p class="po">Owns: data, and haze end to end</p><ul class="pl"><li>Collected and curated most datasets: 4 real haze sets, NYU depth, TUB tank water, UIEB, RainDrop, RESIDE</li><li>Haze model, DCP baseline, the 3-step haze pipeline, real-haze tests</li><li>Code integration and the reports</li></ul></div>
+<div class="person"><p class="pn">Shaik Areesh</p><p class="po">Owns: water and glass end to end</p><ul class="pl"><li>Water and milky-water models, tank (TUB) experiments, colour-correction pipeline</li><li>Raindrop model and raindrop experiments</li><li>Code clean-up: pruned the noisy sweeps and chains</li></ul></div>
+<div class="person"><p class="pn">Sri Harshit K</p><p class="po">Owns: plastic end to end</p><ul class="pl"><li>Plastic photographs: outdoor half / whole lens, indoor 1 and 2 layers</li><li>Evaluation script for the photographs, alignment and scoring</li><li>Partial-coverage model, adaptive sharpening, generalisation check</li></ul></div>
 </div>
-<div class="ailine"><p><b>Claude Code (AI assistant):</b> implemented most of the code, analysis and writing at our request. We chose the data, the pipelines, the synthetic and real experiments, and tested every result. Logs: chat_history/ in the repository.</p></div>
+
 </section>
 <section id="problem"><p class="eyebrow">PROBLEM STATEMENT</p>
 <h2>Undo what stands in front of the camera</h2>
@@ -186,7 +188,7 @@ img.strip{width:1664px;max-width:100%;height:auto;align-self:center;border-radiu
 <div class="loop"><p style="font-size:28px"><b>A research gap:</b> most methods are tuned and ranked on synthetic pictures. If those do not predict real photographs, published rankings can mislead.</p></div>
 </section>
 <section id="equation">
-<p class="eyebrow">ONE EQUATION BEHIND ALL FOUR MEDIA</p>
+<p class="eyebrow">BACKGROUND · ONE EQUATION BEHIND ALL FOUR MEDIA</p>
 <h2>I = t·J + A·(1 − t), and restoring means J = (I − A)/t + A</h2>
 <p class="soft" style="font-size:28px">J the clean scene · I the picture we see · t the share of light that gets through · A the glow the medium adds (Koschmieder; Narasimhan and Nayar)</p>
 <table>
