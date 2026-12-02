@@ -21,6 +21,7 @@ our own plastic photographs.
 | Findings F1 to F85 with their evidence, problems and negative results | `log.md` |
 | Equations of every medium, spatial and frequency domain | `docs/model-equations.md` |
 | Model chat history (AI-assistant sessions) | `chat_history/` |
+| **Individual contributions** | `CONTRIBUTIONS.md` (and Section 12 of the report) |
 
 ## Results in one table
 

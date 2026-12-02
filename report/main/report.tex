@@ -49,6 +49,7 @@ Water & milky tank: do nothing, never DCP; open-sea cast: red compensation $\to$
 Raindrops & do nothing: drops hide patches, no global filter helps & every step $-1.3$ to $-3.5$ dB\\
 Plastic & whole lens or layers: mild unsharp mask; partial coverage: our adaptive sharpening & $+0.30$, $+1.06$, $+0.84$; $+0.25$ dB\\\bottomrule
 \end{tabular}\par\smallskip
+\textbf{Team.} Noel Alex Jacob (data, haze), Shaik Areesh (water, glass), Sri Harshit K (plastic); details in Section~\ref{sec:contrib}.\par\smallskip
 \textbf{Three lessons.} (1) Only haze is clearly repairable; DCP hurts every other medium. (2) Made-up pictures predict real behaviour only when they copy the real mechanism. (3) The limit is guessing $t$ and $A$ from one photo, not the number of steps: at most three steps are ever needed.
 \end{glance}
 \textbf{How to read this report.} Every section opens with a \emph{key point}. Figures and tables are tagged \REAL\ (photographs with a clean twin) or \SYN\ (made by us, exact answer known). PSNR is in decibels, higher is better, and $+1$~dB is a small visible gain; SSIM measures structure from 0 to 1. Results are always compared with \emph{doing nothing}.
@@ -360,6 +361,20 @@ D10 & Recommended pipeline per medium, this report, the full report, README and 
 \subsection*{Reproducibility}
 {\footnotesize\textbf{Code and runs.} Python 3.12 with NumPy 2.5.4, SciPy 1.18.1, scikit-image 0.26.0 and Pillow 13.0.0; CPU only, at most 16 worker processes and 16~GB of memory. \texttt{code/experiments/run\_stages.py} reruns every stage in about 9 minutes on 16 cores (the plastic stage takes 2 to 3 minutes); stages are resumable and deterministic (one random generator is shared with the demo page); 110 unit checks pass (21 models, 78 restoration and metrics, 11 parallel runner) and the Python models agree with the demo page's JavaScript to $2\times10^{-16}$. Every number in this report is read from \texttt{results/tables/} by \texttt{code/experiments/make\_short\_report\_assets.py}. Repository: \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (code, result tables, a notebook on sample real pictures, and the log of findings F1 to F85). Journey report with every experiment: \texttt{report/journey/journey.pdf}. Equations: \texttt{docs/model-equations.md}.
 \textbf{Protocol.} Chains are searched on one set of pictures, their length and settings chosen on a second, and scored on a third that never influenced a choice; rank agreements carry 90 to 95\% intervals from resampling scenes and pairs (1000 to 2000 draws); picking the best of many settings is optimistic, so the plastic photographs also get a leave-one-scene-out check.}
+
+\section{Individual contributions}\label{sec:contrib}
+\key{The phases were shared: all three planned the made-up damage models, photographed the plastic sets and planned the real-data experiments. Each member then owned media from start to finish: data and haze (Noel), water and glass (Areesh), plastic (Harshit).}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{7.6cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.3cm}@{}}\toprule
+\textbf{Member} & \textbf{Work} & \textbf{Report sections} & \textbf{Slides}\\\midrule
+\textbf{Noel Alex Jacob} (2025201085) & Collected and curated most datasets (O-HAZE, I-HAZE, Dense-Haze, NH-HAZE, RESIDE, NYU depth, TUB, UIEB, RainDrop) and the data pipeline; haze end to end: haze model, Dark Channel Prior baseline with guided filter, the three-step haze pipeline and the real-haze experiments; code integration, parallel stage runner, reports. & \S\ref{sec:problem}, \S\ref{sec:path}, \S\ref{sec:data}, haze parts of \S\ref{sec:pipes}--\S\ref{sec:results}, \S\ref{sec:inside} & 1--8: introduction, background, comparison, haze\\
+\textbf{Shaik Areesh} (2026909008) & Water and glass end to end: open-sea and milky-water models, the tank (TUB) experiments and the colour-correction pipeline; raindrop (droplet) model and the raindrop experiments; the code clean-up that the submitted version is built on (\texttt{lean-cleanup} branch: noisy sweeps and chains pruned). & \S\ref{sec:approx}, water and raindrop parts of \S\ref{sec:pipes}--\S\ref{sec:results}, \S\ref{sec:agree} & 9--12: overall result, water, raindrops, pipelines\\
+\textbf{Sri Harshit K} (2024102022) & Plastic end to end: the plastic photographs (outdoor half and whole lens, indoor one and two layers), the evaluation script for them (\texttt{MANUAL/}), alignment and scoring, the partial-coverage plastic model, adaptive sharpening, and the generalisation and theory check. & plastic parts of \S\ref{sec:pipes}, \S\ref{sec:plastic}, \S\ref{sec:layers} & 13--17: plastic, layers, generalisation, conclusions\\\bottomrule
+\end{tabular}}
+
+\textbf{Shared by all three:} planning the made-up (synthetic) models, taking the plastic photographs, planning and reviewing the real-data experiments, the conclusions (\S\ref{sec:conc}) and the presentation.
+\textbf{AI assistance:} Claude Code (Anthropic) wrote most of the code and text under the team's direction; the full session logs are in the repository (\texttt{chat\_history/}).\par
+\textbf{Code:} \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (branch \texttt{main}; the pre-clean-up version is on branch \texttt{full}).
 
 \begin{multicols}{2}\scriptsize\setlength{\parindent}{0pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
 \begin{thebibliography}{99}

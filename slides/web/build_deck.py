@@ -15,9 +15,12 @@ SLIDES = WEB.parent
 SRC = WEB / "src"
 BLOBS = {"fced5bb62849616990c9ec1cb8ffb688": "plastic_photos_small.jpg", "568a47256051582fab2d7bc7cb633656": "agreement.png",
          "ac8e1c33ff11b4267054ba07434c0899": "plastic_generalisation.png"}
-ORDER = ["cover", "question", "equation", "method", "pictures", "results", "haze", "water", "raindrops", "plastic", "layers", "pipelines",
-         "prior", "theory", "generalise", "agreement", "ceiling", "conclusions", "thanks"]
-PART = {s: 1 for s in ORDER[:6]} | {s: 2 for s in ORDER[6:12]} | {s: 3 for s in ORDER[12:]}
+# order required by the course: title, individual contributions, problem, motivation, background, comparison with the original papers, results
+# each block is presented by the member who owns that work: Noel (data, haze), Areesh (water, glass), Harshit (plastic)
+ORDER = ["cover", "contributions", "problem", "motivation", "equation", "definitions", "comparison", "haze",
+         "results", "water", "raindrops", "pipelines", "plastic", "layers", "generalise", "conclusions", "thanks"]
+PART = {s: 1 for s in ORDER[:8]} | {s: 2 for s in ORDER[8:12]} | {s: 3 for s in ORDER[12:]}
+PRESENTER = {1: "Noel Alex Jacob", 2: "Shaik Areesh", 3: "Sri Harshit K"}
 
 # ---------------------------------------------------------------- building blocks
 def box(title, sub="", kind=""):
@@ -85,8 +88,74 @@ NEW["pipelines"] = f"""<section id="pipelines"><p class="eyebrow">THE PIPELINE F
 <div class="legend"><div class="key"><div class="swatch" style="background:#DCEFE3;border:2px solid #4E9A6B"></div><p class="small">where to stop</p></div><div class="key"><div class="swatch" style="background:#F8E1DC;border:2px solid #C0634F"></div><p class="small">makes it worse</p></div><div class="key"><div class="swatch" style="background:#ECE6F7;border:2px solid #6B58B0"></div><p class="small">our own operation</p></div><div class="key"><div class="swatch" style="background:#FFFDF8;border:2px dashed #9A948A"></div><p class="small">optional / checked</p></div></div>
 </section>"""
 
+
+def card(title, text, kind=""):
+    return f'<div class="icard {kind}"><p class="it">{title}</p><p class="ix">{text}</p></div>'
+
+def person(name, roll, owns, items):
+    li = "".join(f"<li>{i}</li>" for i in items)
+    return f'<div class="person"><p class="pn">{name}</p><p class="pr">{roll}</p><p class="po">Owns: {owns}</p><ul class="pl">{li}</ul></div>'
+
+NEW["contributions"] = f"""<section id="contributions"><p class="eyebrow">INDIVIDUAL CONTRIBUTIONS</p>
+<h2>Shared phases, one owner per medium</h2>
+<div class="together"><p><b>All three, together:</b> planned the made-up (synthetic) damage models · photographed the plastic sets · planned and reviewed the real-data experiments</p></div>
+<div class="people">
+{person("Noel Alex Jacob", "2025201085", "data, and haze end to end", ["Collected and curated most datasets: 4 real haze sets, NYU depth, TUB tank water, UIEB, RainDrop, RESIDE", "Haze model, DCP baseline, the 3-step haze pipeline, real-haze tests", "Code integration and the reports"])}
+{person("Shaik Areesh", "2026909008", "water and glass end to end", ["Water and milky-water models, tank (TUB) experiments, colour-correction pipeline", "Raindrop model and raindrop experiments", "Code clean-up: pruned the noisy sweeps and chains"])}
+{person("Sri Harshit K", "2024102022", "plastic end to end", ["Plastic photographs: outdoor half / whole lens, indoor 1 and 2 layers", "Evaluation script for the photographs, alignment and scoring", "Partial-coverage model, adaptive sharpening, generalisation check"])}
+</div>
+<p class="small">AI assistance: Claude (Anthropic) helped write code and text under our direction; the full logs are in the repository (chat_history/).</p>
+</section>"""
+
+NEW["problem"] = f"""<section id="problem"><p class="eyebrow">PROBLEM STATEMENT</p>
+<h2>Undo what stands in front of the camera</h2>
+<img class="strip" src="img/problem_strip.jpg" alt="Four degraded photos: haze, murky water, rain on glass, plastic over the lens">
+<div class="icards two">{card("The task", "Given <b>one</b> degraded photo, recover the clean scene using only <b>classical</b> (non-learning) image processing, and find which method works for which medium.")}
+{card("The second question", "Do <b>computer-made</b> (synthetic) degradations rank the methods the same way <b>real</b> photographs do? If not, tests on synthetic data mislead.")}</div>
+</section>"""
+
+NEW["motivation"] = f"""<section id="motivation"><p class="eyebrow">MOTIVATION</p>
+<h2>Why this problem matters</h2>
+<div class="icards grid2">{card("Safety-critical cameras", "Cars, drones and CCTV must keep seeing in fog and rain.")}
+{card("Underwater imaging", "Inspection and marine surveys work in murky, coloured water.")}
+{card("Everyday covers", "Dirty phone cases, plastic camera domes, scratched car-camera covers.")}
+{card("Cheap and explainable", "Classical methods need no training data, run on small devices, and every step can be explained.")}</div>
+<div class="loop"><p style="font-size:28px"><b>A research gap:</b> most methods are tuned and ranked on synthetic pictures. If those do not predict real photographs, published rankings can mislead.</p></div>
+</section>"""
+
+NEW["definitions"] = f"""<section id="definitions"><p class="eyebrow">BACKGROUND · DEFINITIONS</p>
+<h2>The baseline, the scores and the data</h2>
+<div class="icards grid2">{card("Dark Channel Prior (DCP)", "In a clear outdoor photo almost every patch has a pixel that is dark in one colour; haze lifts it. So t ≈ 1 − min<sub>patch</sub> min<sub>colour</sub> I/A, then invert the equation. Our baseline.")}
+{card("PSNR and SSIM", "PSNR: closeness to the clean photo in dB, higher is better, +1 dB is a small visible gain. SSIM: structure, 0 to 1. Always compared with <b>doing nothing</b>.")}
+{card("Made-up and real pairs", "Made-up: clean NYU rooms damaged by our models, exact answer known. Real: photo + clean twin: 185 haze, 120 tank water, 58 raindrop pairs, our 21 plastic photos.")}
+{card("Rank agreement", "Spearman correlation between the method rankings on made-up and on real pictures: +1 same order, 0 unrelated, −1 opposite.")}</div>
+</section>"""
+
+def bar1(label, value, width, kind="b-teal", shown=None):
+    return f'<div class="row1"><p class="lab">{label}</p><div class="track"><div class="bar {kind}" style="width:{width}%"></div></div><p class="val">{shown or value}</p></div>'
+def bar2(label, value, scale):
+    w = abs(value) / scale * 100
+    neg = f'<div class="bar b-violet" style="width:{w:.1f}%"></div>' if value < 0 else ""
+    pos = f'<div class="bar b-violet" style="width:{w:.1f}%"></div>' if value >= 0 else ""
+    return f'<div class="row" style="grid-template-columns:270px 1fr 1fr 90px"><p class="lab">{label}</p><div class="neg">{neg}</div><div class="pos">{pos}</div><p class="val">{value:+.2f}</p></div>'
+NEW["comparison"] = f"""<section id="comparison"><p class="eyebrow">COMPARISON WITH THE ORIGINAL PAPERS</p>
+<h2>Where our results differ from the published ones</h2>
+<div class="cols" style="grid-template-columns:1fr 1fr;gap:64px">
+<div class="chart" style="gap:12px"><p class="it">DCP's assumption (He et al., 2011)</p><p class="small">% of pixels of clear photos with dark channel below 0.1</p>
+{bar1("He et al. (paper)", 90, 90, "b-orange")}{bar1("NH-Haze", 62.4, 62.4)}{bar1("I-HAZE", 51.0, 51)}{bar1("O-HAZE", 45.7, 45.7)}{bar1("Dense-Haze", 40.7, 40.7)}
+<p class="ix">On our clear photos the prior holds for only 41 to 62% of pixels, not 90%: DCP sees fog that is not there, so a brightness step must follow.</p></div>
+<div class="chart" style="gap:12px"><p class="it">Our pipelines against published ones</p><p class="small">ours minus theirs, dB, same pictures (re-implemented)</p>
+{bar2("Haze vs DCP + CLAHE", 0.54, 1.2)}{bar2("Haze vs Narla 2025", 0.34, 1.2)}{bar2("Sea vs Ancuti 2018", 0.80, 1.2)}{bar2("Tank vs Ancuti 2018", -0.82, 1.2)}{bar2("Half lens vs Ye & Ma", 0.21, 1.2)}{bar2("Whole lens vs Ye & Ma", -0.16, 1.2)}
+<p class="ix">Better on real haze, made-up sea water and half-covered plastic; worse on the milky tank and whole-lens plastic.</p></div>
+</div></section>"""
+
 # ---------------------------------------------------------------- on-slide takeaways
 PLAIN = {
+ "contributions": "",
+ "comparison": "We agree with the papers on the method, not on the assumption: DCP needs help on real scenes, and our step orders gain a little where the scene matches.",
+ "problem": "",
+ "motivation": "",
+ "definitions": "",
  "question": "We only use textbook tools, and we check every result on real photographs, not just on computer-made ones.",
  "equation": "Every medium lets only part of the light through (t) and adds its own glow (A). Undoing it is easy if you know t and A; the hard part is guessing them from one photo.",
  "method": "We made the damage on the computer (so we know the right answer), tested about 40 repair methods, and kept checking against real photos.",
@@ -108,25 +177,23 @@ PLAIN = {
 
 # ---------------------------------------------------------------- speaker notes (about 125 words a minute)
 NOTES = {
- "cover": (15, "Good morning everyone. We are presenting our Digital Image Processing project: seeing through haze, water, glass and plastic."),
- "question": (40, "So, the question is simple. When a photo is spoiled by fog, by muddy water, by rain on a window, or by a plastic sheet in front of the camera, can we fix it using only the tools we learnt in this course? That means contrast stretching, histograms, filters, deblurring and white balance. No deep learning. Our baseline is the Dark Channel Prior, the standard haze removal method. And there is a second question: if we create spoiled pictures on the computer, do they tell us the truth about real photos?"),
- "equation": (55, "All four media follow one simple equation. The picture we see, I, is part of the clean scene, t times J, plus some glow from the medium, A times one minus t. t is how much light gets through, A is the colour of the fog or water. For haze, t falls with distance. For water, each colour has its own t, and red disappears first. Drops on glass hide small patches. Plastic also adds blur. If we knew t and A, we could just reverse the equation. The real problem is that t and A are unknown, and every method has to guess them from one single photo."),
- "method": (50, "This is how we worked. First, we wrote a model of the damage for each medium. Then we made pictures, both on the computer, where we know the exact answer, and real photo pairs. We built about forty repair methods and scored every method on every medium, using PSNR and SSIM, always compared with doing nothing. Then we checked whether the computer pictures rank the methods in the same order as the real ones. Whenever the two disagreed, we went back and corrected our model. That loop drove the whole project."),
- "pictures": (40, "For real data we used public sets with a clean twin of every spoiled photo: 185 haze pairs, 120 tank water pairs where milk is added step by step, and 58 raindrop pairs. For plastic, no public data exists, so we photographed it ourselves: eight outdoor scenes with the sheet over half or the whole lens, and later an indoor set with one and two layers."),
- "results": (50, "Here is the overall result on real pictures. Bars to the right mean better than doing nothing, bars to the left mean worse. Only haze is clearly repairable: the best method gains nearly 2.8 decibels. For tank water, raindrops and half-covered plastic, nothing beats simply leaving the photo alone. And the orange bars show DCP: it loses three to ten decibels wherever its assumption fails. Now my teammate will go through each medium."),
- "haze": (60, "Thank you. Let us start with haze. On the left is a real foggy photo, in the middle our result, and on the right the clean photo of the same scene. Our pipeline has three steps. First DCP estimates how thick the fog is at every pixel and removes it. But DCP leaves the picture dark with a blue cast, so second, gray-world white balance fixes the colour, and third, CLAHE brings back the contrast. Over all 185 pairs this goes from 12 to 15.15 decibels. We also tried a fourth step: none of seven options helped."),
- "water": (55, "Now water. Our computer-made sea water has a blue-green cast, and the top row shows that colour correction fixes it very well, plus 2.7 decibels. But the real tank in the bottom row is different. Milk does not just change the colour, it scatters light, exactly like fog. So the colour fixes do nothing, the best method gains only 0.1 decibel, and DCP makes it clearly worse, minus 7 decibels. Lesson: our first water model was the wrong kind of water."),
- "raindrops": (35, "Raindrops on glass are even simpler to explain. Each drop works like a tiny lens and hides the patch behind it. A filter cannot invent what is hidden. Every method we tried lost between 1.3 and 3.5 decibels, and working tile by tile was even worse. So for raindrops, keep the photo as it is."),
- "plastic": (55, "Plastic was the hardest case. When the sheet covers only half the lens, one side is blurred and the other side is still sharp. Normal sharpening strong enough for the blurred side over-sharpens the sharp side. So none of the 23 existing methods beat doing nothing. From this we designed our own adaptive sharpening: it measures how much detail each place lost, compared with the sharp part, and adds back only that much. It is the only step that helped, plus 0.25 decibels on average, better on six of eight scenes."),
- "layers": (45, "When the plastic covers the whole lens, the blur is the same everywhere. Then plain unsharp masking works well, as you can see in both examples. We also tested a new indoor set with one and two layers of sheet. A second layer roughly doubles the blur, but the same step still helps: plus 1.06 decibels with one layer and 0.84 with two."),
- "pipelines": (45, "This slide is the practical answer of our project. For each medium, the steps to apply, with the score after every step. Green is where to stop, red is a step that makes it worse, and violet is our own operation. Haze needs three steps, sea water two, the tank one, raindrops zero, and plastic one. Never more than three. We also found that the order of the steps matters more than their settings. Now my teammate will compare our approximations with theory and the literature."),
- "prior": (45, "Thank you. First, we checked the key assumption from the literature. He and others, in 2011, reported that in clear outdoor photos about 90 percent of pixels have a dark channel below 0.1. On our clear photos it is only 41 to 62 percent. So DCP sees fog that is not really there and darkens the picture. This explains why DCP alone is not enough and why the brightness step after it helps."),
- "theory": (45, "Next, theory. Looking at the frequencies of a picture, our equations predict exactly how much detail survives: haze multiplies every frequency by t, water does it per colour, plastic removes fine detail first. On computer-made pictures the predictions match the measurements exactly. For haze with depth and for raindrops, we needed a refined formula. On 185 real haze pairs, two different ways of estimating t agree well, with correlation 0.79."),
- "generalise": (55, "We also asked: does our plastic model work for both kinds of photos, half-covered and layered? Three checks. First, the frequency curve: real plastic never loses all the fine detail. Part of the light passes through the sheet without blur, and our model does not have that term. Second, theory says two identical sheets should square the effect. This held for one sheet type and not for the other. Third, at mild strength our model ranks the methods almost like all four real sets, between 0.75 and 0.86."),
- "agreement": (45, "So, can computer-made pictures replace real ones? Only when they copy the real mechanism. Once our raindrop model became droplets only, the ranking matched real photos very well, 0.85. For haze it is only fair, and on the same scene very good. For plastic, the mild model agrees, but the medium one gives the opposite order. So results on computer-made pictures alone can mislead."),
- "ceiling": (45, "How far are we from the best possible? On computer-made pictures, where t and A are known, the perfect inverse reaches 31 to 46 decibels, but our best chains reach only 13 to 18. Our pipelines are still slightly better than the published ones on real haze, and even mathematically better inverses help only on computer-made pictures. So the limit is guessing t and A from one photo, not the number of steps."),
- "conclusions": (50, "To conclude. For haze, use DCP and then a contrast step. For milky water, do nothing, and never DCP. For raindrops, do nothing; it needs inpainting. For plastic, unsharp masking when the whole lens is covered, and our adaptive sharpening when only part is covered. Computer-made pictures help only when they copy the real mechanism. Next, we would like more plastic scenes and our own glass captures."),
- "thanks": (10, "Thank you. We are happy to take your questions."),
+ "cover": (8, "Good morning. Our project is: seeing through haze, water, glass and plastic."),
+ "contributions": (35, "First, who did what. All three of us planned the synthetic models together, took the plastic photos together, and planned the real experiments together. Then each of us owned media end to end. Noel collected most datasets and did haze. Areesh did water and raindrops, and cleaned up the code. Harshit did plastic: the photos, their evaluation, and our adaptive sharpening. We used Claude as a coding and writing assistant; the logs are in our repository."),
+ "problem": (35, "The problem. A photo is spoiled by something in front of the camera: fog, muddy water, rain on a window, or a plastic sheet. Given just one such photo, can we restore it using only classical image processing, no deep learning, and which method suits which medium? And second: do computer-made test pictures rank the methods the same way real photos do?"),
+ "motivation": (30, "Why does it matter? Cars, drones and CCTV must see in fog and rain. Underwater inspection works in murky water. Everyday cameras sit behind dirty or scratched plastic. Classical methods are cheap, need no training data, and are explainable. And most methods are only tested on synthetic pictures, so we wanted to check if that is trustworthy."),
+ "equation": (45, "One equation covers all four media. The picture we see is part of the clean scene, t times J, plus some glow from the medium, A times one minus t. For haze, t falls with distance. For water, each colour has its own t, and red disappears first. Raindrops hide small patches. Plastic also blurs. If we knew t and A we could simply reverse it. The real difficulty is that t and A are unknown and must be guessed from one photo."),
+ "definitions": (35, "A few definitions. DCP, the dark channel prior, is our baseline: in clear photos most patches have a very dark pixel, so haze shows up as a lifted dark channel. We score with PSNR in decibels, higher is better, and SSIM for structure, always compared with doing nothing. We use made-up pairs where the answer is exact, and real pairs, and we compare their rankings with a rank correlation."),
+ "comparison": (45, "Now, how do we compare with the original papers? On the left, the DCP paper says about ninety percent of pixels in clear outdoor photos are dark. On our clear photos it is only forty to sixty percent, so DCP sees fog that is not there; that is why it needs a brightness step after it. On the right, our pipelines against published ones on the same pictures: better on real haze, on sea water and on half-covered plastic, worse on the milky tank and whole-lens plastic."),
+ "results": (40, "Thank you. Here are the results on real photos for all four media. Right of the line is better than doing nothing, left is worse. Only haze is clearly repairable. For tank water, raindrops and half-covered plastic, nothing beats leaving the photo alone. And DCP, in orange, loses three to ten decibels wherever its assumption fails."),
+ "haze": (40, "Haze, which I worked on: a real foggy photo, our result, and the clean photo. Three steps: DCP removes the fog, gray-world removes the blue cast, CLAHE brings back contrast. Over 185 pairs this goes from 12 to 15.15 decibels, and a fourth step never helps. Now Areesh will show the other media."),
+ "water": (35, "Water. Our computer-made sea water is fixed nicely by colour correction, plus 2.7 decibels. But the real tank is milky: it scatters light like fog. There the best method gains only 0.1 decibel, and DCP makes it clearly worse. Our first water model was the wrong kind of water."),
+ "raindrops": (20, "Raindrops hide the scene behind them. A filter cannot invent what is hidden, so every step loses one to three decibels. Keep the photo as it is."),
+ "plastic": (40, "Thank you. Plastic over half the lens: one side blurred, one side sharp. Normal sharpening ruins the sharp side, so none of 23 methods beat doing nothing. Our adaptive sharpening adds back only the detail each place lost. It is the only step that helps: plus 0.25 decibels on average, better on six of eight scenes."),
+ "layers": (30, "When the whole lens is covered, the blur is the same everywhere, so plain unsharp masking works. Our new indoor photos with one and two layers show the same: plus 1.06 and 0.84 decibels."),
+ "pipelines": (40, "So, the practical answer: the steps for each medium, with the score after every step. Green means stop here, red makes it worse, violet is our own operation. Never more than three steps, and the order of the steps matters more than their settings. Harshit will now cover plastic."),
+ "generalise": (40, "Does our plastic model generalise to both kinds of photos? At mild strength it ranks the methods almost like all four real sets, 0.75 to 0.86. Theory says two sheets should square the effect: this held for one sheet type, not the other. And real plastic always lets some light through unblurred, which our model is missing."),
+ "conclusions": (35, "To conclude: for haze, DCP then a contrast step. For milky water and raindrops, leave the photo alone. For plastic, gentle unsharp masking, or our adaptive sharpening when only part is covered. Synthetic pictures help only when they copy the real mechanism, and the real limit is guessing t and A from one photo."),
+ "thanks": (5, "Thank you. We are happy to take questions."),
 }
 
 # ---------------------------------------------------------------- styles
@@ -175,6 +242,17 @@ img.figure{width:auto!important;max-width:100%;align-self:center;background:none
 .mcard.res{background:#EAF2F1;border-color:#A9CFC9}
 .mh{font-size:22px;font-weight:600;color:var(--teal);letter-spacing:1px}
 .mt{font-size:25px;line-height:1.35;color:#1F2937}
+.together{background:#EAF2F1;border-left:8px solid var(--teal);border-radius:10px;padding:14px 24px}.together p{font-size:28px}
+.people{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;flex:1}
+.person{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;gap:6px}
+.pn{font-family:'Space Grotesk',Arial,sans-serif;font-size:38px;font-weight:600;color:var(--dark)}.pr{font-size:24px;color:var(--soft)}
+.po{font-size:28px;font-weight:600;color:var(--teal);margin-top:6px}.pl{font-size:26px;line-height:1.4;padding-left:30px;margin:0}.pl li{margin-bottom:8px}
+.icards{display:grid;gap:24px}.icards.two{grid-template-columns:1fr 1fr}.icards.grid2{grid-template-columns:1fr 1fr;flex:1}
+.icard{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 28px;display:flex;flex-direction:column;gap:10px}
+.it{font-family:'Space Grotesk',Arial,sans-serif;font-size:36px;font-weight:600;color:var(--dark)}.ix{font-size:28px;line-height:1.4;color:#1F2937}
+img.strip{width:1664px;max-width:100%;height:auto;align-self:center;border-radius:10px}
+.icards.grid2 .ix{font-size:32px}.icards.grid2 .icard{justify-content:center}
+#comparison .row1{grid-template-columns:260px 1fr 80px}
 .screen section{display:none;position:absolute;left:50%;top:50%}.screen section.on{display:flex}
 @media print{@page{size:1920px 1080px;margin:0} body{background:none} section{break-after:page;display:flex!important;position:relative!important;transform:none!important;left:0!important;top:0!important} .rise{animation:none!important}}
 """
@@ -206,7 +284,7 @@ def slide(sid):
             h = h.replace('<p class="hi" style="font-size:36px">', '<p style="font-size:28px">Our pipelines still beat the published orders on real haze by 0.2 to 0.5 dB; mathematically better inverses help only made-up pictures.</p>\n<p class="hi" style="font-size:36px">')
         if sid in ("results", "prior", "ceiling"):
             h = h.replace('<div class="chart"', '<div class="chart withaxis"' if sid == "results" else '<div class="chart"', 1)
-    if sid in PLAIN and sid not in ("haze", "water", "raindrops", "plastic", "layers"):
+    if PLAIN.get(sid) and sid not in ("haze", "water", "raindrops", "plastic", "layers"):
         h = h.replace("</section>", f'<div class="plain"><p><b>In plain words.</b> {PLAIN[sid]}</p></div>\n</section>')
     return h
 
@@ -234,17 +312,17 @@ def build_guide():
           f"**Total: {mmss(total)} for {len(ORDER)} slides, {words} spoken words.** At a typical Indian-English presenting pace of about 120 to 130 words a minute "
           f"the words take about {round(words / 125)} minutes; the rest of the {mmss(total)} is for pointing at pictures, pauses and slide changes. "
           "The script uses short sentences and everyday words; say it in your own words rather than reading it.\n",
-          "Three parts, about equal. The slides do not say who presents what; agree on it with the table below.\n",
+          "**The slot is strictly 10 minutes;** this script runs about 9 minutes, leaving a margin. Each member presents the work they own; the slides themselves do not say who presents what.\n",
           "| Part | Slides | Topic | Time |\n|---|---|---|---|",
-          f"| Presenter 1 | 1 to 6 | the problem, the equation, how we tested, data, overall result | {mmss(parts[1])} |",
-          f"| Presenter 2 | 7 to 12 | each medium with before/after pictures, and the pipelines | {mmss(parts[2])} |",
-          f"| Presenter 3 | 13 to 19 | our approximations against the literature and theory, conclusions | {mmss(parts[3])} |\n",
+          f"| Noel Alex Jacob (data, haze) | 1 to 8 | title, contributions, problem, motivation, background, comparison with the DCP paper, haze | {mmss(parts[1])} |",
+          f"| Shaik Areesh (water, glass) | 9 to 12 | overall result, water, raindrops, the pipelines | {mmss(parts[2])} |",
+          f"| Sri Harshit K (plastic) | 13 to 17 | plastic, layers, generalisation, conclusions | {mmss(parts[3])} |\n",
           "**Tips.** Speak to the picture: point at before, after and reference. Say numbers once, slowly (\"twelve to fifteen decibels\"). "
-          "PSNR: higher is better, +1 dB is a small visible gain. If time runs short, shorten slides 14 and 16, not the medium slides.\n"]
+          "PSNR: higher is better, +1 dB is a small visible gain. If time runs short, shorten the background slides (5 and 6), not the results.\n"]
     clock = 0
     for n, s in enumerate(ORDER, 1):
         seconds, note = NOTES[s]
-        md.append(f"## Slide {n} · {titles[s]}  \n*Presenter {PART[s]} · {mmss(clock)} to {mmss(clock + seconds)} ({seconds} s, {len(note.split())} words)*\n\n{note}\n")
+        md.append(f"## Slide {n} · {titles[s]}  \n*{PRESENTER[PART[s]]} · {mmss(clock)} to {mmss(clock + seconds)} ({seconds} s, {len(note.split())} words)*\n\n{note}\n")
         clock += seconds
     md.append("## Likely questions, short answers\n"
               "- **Why no deep learning?** The course is about classical tools; the question is how far they go, and where they stop.\n"
