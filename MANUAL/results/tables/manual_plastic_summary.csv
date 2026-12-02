@@ -1,0 +1,146 @@
+kind,condition,name,count,psnr,ssim,ciede2000,uciqe,dark_channel
+method,1_layer,none,4,15.179,0.4819,11.437,0.2883,0.4317
+method,1_layer,dcp,4,10.139,0.3217,21.889,0.4275,0.072
+method,1_layer,wb_dcp,4,9.132,0.3434,35.962,0.3859,0.1708
+method,1_layer,wiener,4,14.244,0.4164,12.544,0.3239,0.3663
+method,1_layer,richardson_lucy,4,14.614,0.4435,11.949,0.3,0.4085
+method,1_layer,cls,4,13.72,0.3783,13.233,0.3467,0.3404
+method,1_layer,unsharp,4,14.672,0.4509,11.875,0.3002,0.4034
+method,1_layer,freq_laplacian,4,15.158,0.4789,11.458,0.2887,0.4278
+method,1_layer,adaptive_nr,4,15.274,0.4943,11.359,0.2867,0.4404
+method,1_layer,fusion,4,13.258,0.4375,24.452,0.2627,0.4158
+method,1_layer,retinex,4,13.323,0.4464,17.708,0.3459,0.4746
+method,1_layer,clahe,4,12.655,0.3976,16.659,0.3809,0.2532
+method,1_layer,hist_eq,4,11.682,0.3842,19.245,0.4067,0.2527
+method,1_layer,eq_hsi,4,12.459,0.4057,17.907,0.3758,0.3207
+method,1_layer,hist_spec,4,13.1,0.4449,17.168,0.3671,0.314
+method,1_layer,stretch,4,13.139,0.4292,15.884,0.4318,0.2305
+method,2_layers,none,3,15.164,0.4808,11.287,0.2599,0.478
+method,2_layers,dcp,3,10.315,0.3382,20.248,0.4157,0.081
+method,2_layers,wb_dcp,3,9.046,0.3634,34.763,0.3768,0.1778
+method,2_layers,wiener,3,14.705,0.4289,11.862,0.2807,0.4302
+method,2_layers,richardson_lucy,3,14.853,0.4518,11.557,0.2678,0.4599
+method,2_layers,cls,3,14.329,0.3915,12.254,0.2998,0.4082
+method,2_layers,unsharp,3,14.895,0.456,11.504,0.2671,0.4574
+method,2_layers,freq_laplacian,3,15.155,0.4782,11.299,0.2601,0.4753
+method,2_layers,adaptive_nr,3,15.227,0.4901,11.233,0.2586,0.4849
+method,2_layers,fusion,3,13.189,0.4298,24.138,0.2383,0.4364
+method,2_layers,retinex,3,13.758,0.4309,15.369,0.3583,0.4353
+method,2_layers,clahe,3,12.714,0.3916,16.376,0.3799,0.2584
+method,2_layers,hist_eq,3,11.463,0.3917,19.611,0.4065,0.258
+method,2_layers,eq_hsi,3,12.284,0.4128,18.317,0.3707,0.3318
+method,2_layers,hist_spec,3,12.795,0.444,17.689,0.3619,0.3251
+method,2_layers,stretch,3,12.491,0.4189,16.933,0.4422,0.2116
+method,full_covered,none,8,14.397,0.2442,14.807,0.3445,0.2509
+method,full_covered,dcp,8,12.116,0.1678,19.845,0.4333,0.0381
+method,full_covered,wb_dcp,8,12.295,0.2024,21.412,0.4248,0.0865
+method,full_covered,wiener,8,12.697,0.1845,17.989,0.409,0.137
+method,full_covered,richardson_lucy,8,13.518,0.217,16.16,0.3799,0.2092
+method,full_covered,cls,8,11.744,0.1529,20.313,0.4199,0.1062
+method,full_covered,unsharp,8,13.352,0.2157,16.377,0.387,0.1862
+method,full_covered,freq_laplacian,8,14.29,0.2397,14.953,0.3477,0.2388
+method,full_covered,adaptive_nr,8,14.555,0.2577,14.588,0.3398,0.2753
+method,full_covered,fusion,8,13.013,0.2217,19.718,0.3185,0.2609
+method,full_covered,retinex,8,9.927,0.2068,28.139,0.3748,0.3207
+method,full_covered,clahe,8,12.676,0.2076,17.664,0.3792,0.16
+method,full_covered,hist_eq,8,12.121,0.2159,19.026,0.4015,0.2067
+method,full_covered,eq_hsi,8,11.818,0.217,20.367,0.4045,0.2332
+method,full_covered,hist_spec,8,13.403,0.2319,17.043,0.3953,0.2544
+method,full_covered,stretch,8,13.301,0.2269,16.808,0.4334,0.179
+method,half_covered,none,8,14.801,0.2558,13.841,0.3802,0.2122
+method,half_covered,dcp,8,12.464,0.1759,19.245,0.4383,0.0346
+method,half_covered,wb_dcp,8,12.506,0.2143,21.234,0.4315,0.0806
+method,half_covered,wiener,8,12.898,0.205,17.52,0.4149,0.1406
+method,half_covered,richardson_lucy,8,13.761,0.2296,15.532,0.41,0.1864
+method,half_covered,cls,8,11.787,0.1723,20.123,0.423,0.1157
+method,half_covered,unsharp,8,13.227,0.22,16.295,0.4096,0.1683
+method,half_covered,freq_laplacian,8,14.411,0.2447,14.348,0.3914,0.1976
+method,half_covered,adaptive_nr,8,15.009,0.274,13.545,0.3746,0.2333
+method,half_covered,fusion,8,13.124,0.2307,19.437,0.3588,0.2182
+method,half_covered,retinex,8,7.631,0.2123,34.315,0.3389,0.4515
+method,half_covered,clahe,8,12.936,0.2191,16.891,0.3829,0.1594
+method,half_covered,hist_eq,8,12.521,0.2288,18.01,0.4013,0.198
+method,half_covered,eq_hsi,8,12.167,0.2281,19.437,0.4082,0.2135
+method,half_covered,hist_spec,8,13.737,0.2411,16.429,0.4023,0.223
+method,half_covered,stretch,8,13.535,0.2445,16.204,0.4137,0.2167
+method,ALL,none,23,14.774,0.3204,13.426,0.3361,0.2985
+method,ALL,dcp,23,11.658,0.2196,20.044,0.4317,0.0484
+method,ALL,wb_dcp,23,11.394,0.2521,25.622,0.4141,0.111
+method,ALL,wiener,23,13.298,0.2638,16.08,0.3795,0.2164
+method,ALL,richardson_lucy,23,13.967,0.2914,14.609,0.3619,0.2686
+method,ALL,cls,23,12.44,0.2299,17.964,0.3926,0.1896
+method,ALL,unsharp,23,13.739,0.2894,14.93,0.3641,0.2531
+method,ALL,freq_laplacian,23,14.596,0.3141,13.658,0.3412,0.2882
+method,ALL,adaptive_nr,23,14.926,0.3348,13.226,0.3321,0.3167
+method,ALL,fusion,23,13.117,0.2895,21.02,0.3124,0.2959
+method,ALL,retinex,23,10.219,0.2797,26.807,0.3551,0.4079
+method,ALL,clahe,23,12.768,0.2686,17.052,0.3809,0.1888
+method,ALL,hist_eq,23,12.098,0.2726,18.787,0.403,0.2184
+method,ALL,eq_hsi,23,12.112,0.2792,19.349,0.3964,0.2544
+method,ALL,hist_spec,23,13.387,0.2998,16.936,0.3885,0.263
+method,ALL,stretch,23,13.249,0.2932,16.454,0.4274,0.2053
+pipeline,1_layer,none,4,15.179,0.4819,11.437,0.2883,0.4317
+pipeline,1_layer,dcp_guided,4,10.609,0.3813,21.138,0.412,0.1111
+pipeline,1_layer,wb_dcp,4,9.132,0.3434,35.962,0.3859,0.1708
+pipeline,1_layer,richardson_lucy > unsharp > dcp_guided,4,10.771,0.2982,20.913,0.4206,0.1256
+pipeline,1_layer,unsharp > richardson_lucy > dcp_guided,4,10.718,0.2972,21.08,0.4209,0.1232
+pipeline,1_layer,wiener > unsharp > dcp_guided,4,10.652,0.2609,21.28,0.4254,0.1243
+pipeline,1_layer,gray_world > wiener > dcp_guided,4,9.738,0.2819,33.889,0.3745,0.1854
+pipeline,1_layer,unsharp > dcp_guided,4,10.889,0.3558,20.698,0.4091,0.119
+pipeline,1_layer,wiener > dcp_guided,4,10.948,0.3237,20.613,0.4092,0.1263
+pipeline,1_layer,stretch_rgb > wiener,4,12.414,0.3749,19.385,0.38,0.2879
+pipeline,1_layer,wiener > stretch_rgb,4,13.065,0.3888,18.302,0.3638,0.3258
+pipeline,1_layer,stretch > wiener,4,12.11,0.3585,17.767,0.4338,0.2041
+pipeline,1_layer,stretch_rgb > richardson_lucy,4,12.864,0.4048,18.639,0.3821,0.3168
+pipeline,2_layers,none,3,15.164,0.4808,11.287,0.2599,0.478
+pipeline,2_layers,dcp_guided,3,10.614,0.3899,19.784,0.4041,0.1144
+pipeline,2_layers,wb_dcp,3,9.046,0.3634,34.763,0.3768,0.1778
+pipeline,2_layers,richardson_lucy > unsharp > dcp_guided,3,11.199,0.3139,18.945,0.41,0.1287
+pipeline,2_layers,unsharp > richardson_lucy > dcp_guided,3,11.152,0.3132,19.07,0.4107,0.1274
+pipeline,2_layers,wiener > unsharp > dcp_guided,3,11.36,0.2765,18.748,0.4173,0.1331
+pipeline,2_layers,gray_world > wiener > dcp_guided,3,9.834,0.3114,31.946,0.3608,0.1929
+pipeline,2_layers,unsharp > dcp_guided,3,10.963,0.368,19.188,0.401,0.1205
+pipeline,2_layers,wiener > dcp_guided,3,11.14,0.3422,18.851,0.3986,0.1264
+pipeline,2_layers,stretch_rgb > wiener,3,12.448,0.3761,18.885,0.3922,0.2709
+pipeline,2_layers,wiener > stretch_rgb,3,13.128,0.3889,17.632,0.3799,0.3037
+pipeline,2_layers,stretch > wiener,3,11.931,0.3547,18.213,0.4459,0.1908
+pipeline,2_layers,stretch_rgb > richardson_lucy,3,12.734,0.4043,18.295,0.3941,0.2991
+pipeline,full_covered,none,8,14.397,0.2442,14.807,0.3445,0.2509
+pipeline,full_covered,dcp_guided,8,12.612,0.1985,18.804,0.4296,0.0752
+pipeline,full_covered,wb_dcp,8,12.295,0.2024,21.412,0.4248,0.0865
+pipeline,full_covered,richardson_lucy > unsharp > dcp_guided,8,11.277,0.1462,21.218,0.4533,0.0594
+pipeline,full_covered,unsharp > richardson_lucy > dcp_guided,8,11.32,0.1455,21.256,0.4619,0.0595
+pipeline,full_covered,wiener > unsharp > dcp_guided,8,10.431,0.1133,23.956,0.4498,0.0462
+pipeline,full_covered,gray_world > wiener > dcp_guided,8,11.53,0.1516,22.942,0.4354,0.0711
+pipeline,full_covered,unsharp > dcp_guided,8,12.191,0.1787,19.35,0.4434,0.068
+pipeline,full_covered,wiener > dcp_guided,8,11.839,0.1524,20.321,0.444,0.0648
+pipeline,full_covered,stretch_rgb > wiener,8,11.503,0.167,21.737,0.4309,0.1122
+pipeline,full_covered,wiener > stretch_rgb,8,12.23,0.1772,19.375,0.4135,0.1371
+pipeline,full_covered,stretch > wiener,8,11.618,0.1679,20.656,0.4475,0.1038
+pipeline,full_covered,stretch_rgb > richardson_lucy,8,12.306,0.1994,19.82,0.4315,0.1665
+pipeline,half_covered,none,8,14.801,0.2558,13.841,0.3802,0.2122
+pipeline,half_covered,dcp_guided,8,13.092,0.2113,17.792,0.4299,0.0725
+pipeline,half_covered,wb_dcp,8,12.506,0.2143,21.234,0.4315,0.0806
+pipeline,half_covered,richardson_lucy > unsharp > dcp_guided,8,11.169,0.1504,21.716,0.4579,0.0553
+pipeline,half_covered,unsharp > richardson_lucy > dcp_guided,8,11.303,0.1505,21.455,0.4661,0.0558
+pipeline,half_covered,wiener > unsharp > dcp_guided,8,10.428,0.1266,24.122,0.4521,0.0467
+pipeline,half_covered,gray_world > wiener > dcp_guided,8,11.295,0.1674,23.901,0.4509,0.0621
+pipeline,half_covered,unsharp > dcp_guided,8,12.109,0.1823,19.371,0.4485,0.063
+pipeline,half_covered,wiener > dcp_guided,8,11.876,0.168,20.357,0.4469,0.0595
+pipeline,half_covered,stretch_rgb > wiener,8,11.982,0.1958,20.25,0.4194,0.1456
+pipeline,half_covered,wiener > stretch_rgb,8,12.615,0.2026,18.211,0.4171,0.1428
+pipeline,half_covered,stretch > wiener,8,11.97,0.196,19.871,0.4261,0.1459
+pipeline,half_covered,stretch_rgb > richardson_lucy,8,12.804,0.2204,18.133,0.4206,0.1946
+pipeline,ALL,none,23,14.774,0.3204,13.426,0.3361,0.2985
+pipeline,ALL,dcp_guided,23,12.17,0.2597,18.986,0.4233,0.0856
+pipeline,ALL,wb_dcp,23,11.394,0.2521,25.622,0.4141,0.111
+pipeline,ALL,richardson_lucy > unsharp > dcp_guided,23,11.141,0.196,21.042,0.4436,0.0785
+pipeline,ALL,unsharp > richardson_lucy > dcp_guided,23,11.188,0.1955,21.009,0.4495,0.0782
+pipeline,ALL,wiener > unsharp > dcp_guided,23,10.589,0.1649,22.869,0.4421,0.0713
+pipeline,ALL,gray_world > wiener > dcp_guided,23,10.915,0.2006,26.354,0.4205,0.1037
+pipeline,ALL,unsharp > dcp_guided,23,11.776,0.2354,19.57,0.4337,0.082
+pipeline,ALL,wiener > dcp_guided,23,11.606,0.2124,20.193,0.433,0.0817
+pipeline,ALL,stretch_rgb > wiener,23,11.951,0.2404,20.439,0.413,0.1751
+pipeline,ALL,wiener > stretch_rgb,23,12.626,0.2504,18.556,0.4017,0.1936
+pipeline,ALL,stretch > wiener,23,11.867,0.2352,19.562,0.4375,0.1472
+pipeline,ALL,stretch_rgb > richardson_lucy,23,12.632,0.2691,18.829,0.4143,0.2197
