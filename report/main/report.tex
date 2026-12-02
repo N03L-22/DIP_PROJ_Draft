@@ -1,17 +1,24 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=0.9cm,includefoot,footskip=0.45cm]{geometry}
+\usepackage[top=2cm,bottom=2cm,left=1.9cm,right=1.9cm,includefoot,footskip=0.8cm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,array,longtable,graphicx,float,caption,tikz,xcolor,needspace,titlesec,multicol}
+\usepackage[most]{tcolorbox}\usepackage{fancyhdr}
+\linespread{1.05}
 \usepackage[hidelinks]{hyperref}
 \usetikzlibrary{arrows.meta,positioning}
 \graphicspath{{figures/}}
 \captionsetup{font=small,labelfont=bf,skip=3pt}
-\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
 % floats may sit at the top or bottom of a page and the text flows around them, so no page is left half empty
-\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}\setlength{\floatsep}{6pt plus 2pt minus 2pt}\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}\setlength{\floatsep}{10pt plus 2pt minus 2pt}\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.92}\renewcommand{\textfraction}{0.06}\renewcommand{\floatpagefraction}{0.7}
-\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
-\titlespacing*{\section}{0pt}{7pt}{3pt}
-\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\definecolor{accent}{HTML}{1F6F7F}\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}[{\color{accent!40}\titlerule[0.6pt]}]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newtcolorbox{keypoint}{enhanced,colback=accent!6,colframe=accent!70!black,boxrule=0pt,leftrule=3pt,arc=1pt,left=8pt,right=8pt,top=4pt,bottom=4pt,fontupper=\small}
+\newtcolorbox{glance}[1]{enhanced,colback=white,colframe=accent!70!black,boxrule=0.8pt,arc=2pt,title=#1,fonttitle=\bfseries,coltitle=white,colbacktitle=accent!80!black,left=8pt,right=8pt}
+\newcommand{\key}[1]{\begin{keypoint}\textbf{Key point.} #1\end{keypoint}}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\small\thepage}\fancyhead[L]{\small\color{gray}Seeing Through Haze, Water, Glass and Plastic}\fancyhead[R]{\small\color{gray}CS7.404 Project Report}\renewcommand{\headrulewidth}{0.3pt}
 % every picture or table says where its pictures came from
 \newcommand{\SYN}{\textcolor{orange!85!black}{\textbf{[SYNTHETIC]}}}
 \newcommand{\REAL}{\textcolor{teal!80!black}{\textbf{[REAL]}}}
@@ -21,17 +28,33 @@
          box2/.style={draw,rounded corners,fill=green!7,minimum height=15mm,text width=34mm,align=center,font=\footnotesize},
          arr/.style={-{Stealth},thick}}
 
-\title{\vspace{-9mm}Seeing Through Haze, Water, Glass and Plastic\\\large Short version: the problem, the path to a solution, and what we found\vspace{-2mm}}
-\author{Shaik Areesh (2026909008), Noel Alex Jacob (2025201085), Sri Harshit K (2024102022)\\ Digital Image Processing (CS7.404), IIIT Hyderabad \quad\textperiodcentered\quad 21 November 2026}
+\title{\vspace{-6mm}{\color{accent}\Huge\bfseries Seeing Through Haze, Water, Glass and Plastic}\\[6pt]\large Which classical methods restore visibility, and can made-up pictures predict real ones?}
+\author{Shaik Areesh (2026909008), Noel Alex Jacob (2025201085), Sri Harshit K (2024102022)\\ Digital Image Processing (CS7.404), IIIT Hyderabad \quad\textperiodcentered\quad 2 December 2026}
 \date{}
 
 \input{tables/pipeline_numbers.tex}
 \begin{document}
-\maketitle\vspace{-9mm}
+\maketitle\thispagestyle{fancy}\vspace{-4mm}
 \noindent\textbf{Abstract.} We ask which classical (non-learning) image-processing methods restore pictures spoiled by haze, murky water, rain on glass or a plastic sheet over the lens, and whether pictures made by computer can predict what happens on real ones. One equation, $I=tJ+A(1-t)$, models all four media. We built damage models (made-up pictures with an exact answer), about 40 repair methods with the Dark Channel Prior (DCP) as baseline, and tested them on 185 real haze pairs, 120 real tank-water pairs, 58 raindrop pairs our own 16 plastic-photograph pairs (half or whole lens covered) and 5 more of plastic sheets in one or two layers. Only haze is clearly repairable (real haze: doing nothing 12.00~dB, DCP 13.58, DCP then CLAHE 14.61, fusion after DCP 14.76); on tank water and raindrops nothing beats doing nothing, and DCP loses 3 to 10~dB. For half-covered plastic none of 23 existing methods helps, but an adaptive sharpening we designed from our findings gains \pnPhAsg~dB (better on \pnPhAsn\ scenes); every pipeline needs at most three steps. The plastic rule generalises to both kinds of photograph: unsharp masking when the sheet covers the whole lens ($+0.30$, $+1.06$ and $+0.84$~dB for whole lens, one and two layers), our adaptive sharpening when coverage is partial or unknown (the only step that gains in all four cases). Made-up pictures rank the methods like real ones for raindrops (rank correlation $+0.85$), only fairly for haze ($+0.30$ to $+0.57$) and water ($+0.32$ to $+0.45$), and for plastic only at the mild preset ($+0.77$; the medium preset gives $-0.26$). The best possible repair is 13 to 26~dB above ours, because $t$ and $A$ must be guessed.
 
+
+\begin{glance}{The project at a glance}
+\small
+\textbf{Question.} Can classical image processing (no machine learning) undo haze, murky water, rain on glass and plastic over the lens, and do computer-made test pictures tell the truth about real photographs?\par\smallskip
+\textbf{How.} One equation $I=tJ+A(1-t)$ for all four media; about 40 methods (Dark Channel Prior as the baseline); every method scored on real photo pairs (185 haze, 120 tank water, 58 raindrops, 21 of our own plastic photographs) and on made-up pairs.\par\smallskip
+\begin{tabular}{@{}p{2.0cm}p{8.8cm}p{4.4cm}@{}}\toprule
+\textbf{Medium} & \textbf{What to do (real pictures)} & \textbf{Evidence}\\\midrule
+Haze & guided DCP $\to$ gray-world $\to$ CLAHE; never stop at DCP alone & 12.00 $\to$ 15.15 dB, 185 pairs\\
+Water & milky tank: do nothing, never DCP; open-sea cast: red compensation $\to$ von Kries & tank best $+0.10$ dB, DCP $-7.2$\\
+Raindrops & do nothing: drops hide patches, no global filter helps & every step $-1.3$ to $-3.5$ dB\\
+Plastic & whole lens or layers: mild unsharp mask; partial coverage: our adaptive sharpening & $+0.30$, $+1.06$, $+0.84$; $+0.25$ dB\\\bottomrule
+\end{tabular}\par\smallskip
+\textbf{Three lessons.} (1) Only haze is clearly repairable; DCP hurts every other medium. (2) Made-up pictures predict real behaviour only when they copy the real mechanism. (3) The limit is guessing $t$ and $A$ from one photo, not the number of steps: at most three steps are ever needed.
+\end{glance}
+\textbf{How to read this report.} Every section opens with a \emph{key point}. Figures and tables are tagged \REAL\ (photographs with a clean twin) or \SYN\ (made by us, exact answer known). PSNR is in decibels, higher is better, and $+1$~dB is a small visible gain; SSIM measures structure from 0 to 1. Results are always compared with \emph{doing nothing}.
 %--------------------------------------------------------------------
 \section{The problem, in plain words}\label{sec:problem}
+\key{Each medium lets only part of the light through ($t$) and adds its own glow ($A$). Undoing that is simple if $t$ and $A$ are known; the whole difficulty is guessing them from one photograph.}
 We asked: \emph{which classical image-processing methods (no machine learning) restore a picture spoiled by haze, murky water, rain on glass or plastic over the lens, and can pictures we make by computer predict what happens on real ones?}
 
 A hazy photo looks grey and flat; one through rain-spotted glass has blurry blobs; underwater photos turn blue-green; a photo through plastic is softened and clouded. We want to \emph{undo} this with the tools of a first image-processing course (contrast stretching, histogram equalisation, filtering, deblurring, white balance), and to know which tool suits which medium and why.
@@ -40,7 +63,7 @@ A hazy photo looks grey and flat; one through rain-spotted glass has blurry blob
 \begin{equation}I \;=\; t\,J \;+\; A\,(1-t).\end{equation}
 If $t=1$ nothing is lost; if $t$ is near 0 we see only the glow (the atmospheric scattering model~\cite{narasimhan}). Restoring means solving this backwards, $J=(I-A)/t+A$, but \emph{$t$ and $A$ are not known}: the method must guess them from the spoiled picture alone. That guessing is the whole difficulty. In the literature's terms: fog and smoke are \emph{atmospheric attenuation} (scattering plus airlight), murky water is \emph{turbidity and backscatter}, a clouded plastic sheet is \emph{material haze} (ASTM D1003: the share of transmitted light scattered by more than 2.5$^\circ$), and a dirty pane gives \emph{veiling glare and smudge flare}.
 
-\begin{center}\small\begin{tabular}{p{1.4cm}p{7.2cm}p{8.8cm}}\toprule
+\begin{center}\small\begin{tabular}{p{1.5cm}p{6.5cm}p{7.9cm}}\toprule
 Medium & What it does to light & How it differs from plain haze\\\midrule
 Haze & $t=e^{-\beta d}$ falls with distance $d$; bright grey glow. & The base case.\\
 Water & Each colour has its own $t$ (red dies first); dark blue-green glow. & Per-colour $t$; real tank water is \emph{milky scattering}, closer to fog.\\
@@ -50,6 +73,7 @@ Plastic & Dims, tints, \emph{blurs} slightly, adds a veil: $t\kappa(h*J)+A(1-t)$
 
 %--------------------------------------------------------------------
 \section{The path to a solution}\label{sec:path}
+\key{We modelled the damage, made test pictures, ran about 40 classical methods on every medium, and kept comparing made-up with real pictures, changing the model whenever they disagreed.}
 \begin{figure}[!tb]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}
 \node[box](a) at (0,0){Model the damage\\one equation per medium};
 \node[box](b) at (4.8,0){Make pictures\\\SYN\ from clean scenes\\\REAL\ public sets, our own};
@@ -78,7 +102,7 @@ Plastic & Dims, tints, \emph{blurs} slightly, adds a veil: $t\kappa(h*J)+A(1-t)$
 \textbf{The scores.} PSNR (decibels, higher is better; about +1~dB is a small visible gain), SSIM (structure similarity, 0 to 1) and CIEDE2000 (colour error, lower is better) compare a repaired picture with the clean one. Where there is no clean picture we use reference-free scores (UCIQE~\cite{uciqe}, entropy, remaining colour cast).
 
 \subsection*{The path we actually took: seven rounds, each changed something}
-\begin{longtable}{p{0.5cm}p{4.8cm}p{6.2cm}p{5.6cm}}
+\begin{longtable}{p{0.4cm}p{4.4cm}p{5.6cm}p{5.1cm}}
 \toprule
  & What we tried & What we saw & What we changed\\\midrule\endfirsthead
 \toprule
@@ -95,6 +119,7 @@ Plastic & Dims, tints, \emph{blurs} slightly, adds a veil: $t\kappa(h*J)+A(1-t)$
 
 %--------------------------------------------------------------------
 \section{The pictures: made-up and real}\label{sec:data}
+\key{Real photo pairs (spoiled and clean) are the judge; made-up pictures let us control one thing at a time. For plastic no public set existed, so we photographed our own.}
 We need pairs: a spoiled picture and the clean one it came from.
 
 \textbf{\SYN\ made by us} (true answer exact; any number, any strength, one thing at a time): clean NYU indoor rooms with measured depth~\cite{nyu} (24, later 90) degraded by our four models at three strengths; a ``milky'' water matched to the tank; plastic now with partial coverage.
@@ -104,14 +129,15 @@ We need pairs: a spoiled picture and the clean one it came from.
 \item \textbf{Haze:} O-HAZE, I-HAZE, Dense-Haze, NH-HAZE~\cite{ancutisets} (fog machine, same scene with and without): \textbf{185 pairs}.
 \item \textbf{Water:} TUB tank pairs~\cite{tub} (milk added in 10 steps, camera fixed): \textbf{1,183}, 120 scored; UIEB ocean photos~\cite{uieb} (150, no clean twin).
 \item \textbf{Raindrops:} RainDrop dataset~\cite{raindrop}, \textbf{58} pairs (pane with drops, same pane clean).
-\item \textbf{Plastic, ours:} 8 outdoor scenes, each with no plastic, plastic over \emph{half} the lens, and over the \emph{whole} lens: \textbf{16 pairs} (no public set exists).
+\item \textbf{Plastic, ours:} 8 outdoor scenes, each with no plastic, plastic over \emph{half} the lens, and over the \emph{whole} lens: \textbf{16 pairs} (no public set exists); plus an indoor set of 4 plastic sheets in one or two layers, \textbf{5 aligned pairs} (Section~\ref{sec:layers}).
 \end{itemize}
 \textbf{The catch.} Made-up pictures are only a model. If it is wrong, a method can look good on made-up pictures and fail on real ones; Section~\ref{sec:agree} measures how big that catch is. (RESIDE outdoor haze~\cite{reside} serves as a second made-up haze.)
 \begin{figure}[H]\centering\includegraphics[width=.42\textwidth]{plastic_photos_small.jpg}\caption{\REAL\ Our plastic photographs (2 of 8 scenes): no plastic, plastic over half the lens, plastic over the whole lens.}\end{figure}
 
 %--------------------------------------------------------------------
 \section{The approximations, and what each one cost us}\label{sec:approx}
-\begin{longtable}{p{4.5cm}p{13.6cm}}
+\key{Every simplification in our models has a measured cost; the table says how big each one turned out to be.}
+\begin{longtable}{p{4.0cm}p{12.3cm}}
 \toprule
 Approximation & What it cost, measured\\\midrule\endfirsthead
 \toprule
@@ -129,6 +155,7 @@ Approximation & What it cost, measured\\\midrule\endhead
 
 %--------------------------------------------------------------------
 \section{The pipeline for each medium}\label{sec:pipes}
+\key{One to three steps per medium are enough, and the order of the steps matters more than their settings. Where our own operation beats the existing ones, it replaces them.}
 A \emph{pipeline} is the ordered list of steps applied to one picture; a step is one method (guided DCP is one step, although inside it estimates the glow, the transmission and then inverts). We kept every pipeline to at most three steps and \textbf{calculated} the score after each step on all the pictures of each kind (real haze 185 pairs, tank water 120, raindrops 58, our plastic photographs 8 + 8, made-up sets 36). Where a step of our own beats the existing ones it replaces them (violet boxes).
 \begin{figure}[!tbp]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}
 \tikzset{q/.style={draw,rounded corners=2pt,fill=blue!7,minimum height=11mm,text width=31mm,align=center,font=\footnotesize,inner sep=2pt},
@@ -181,7 +208,7 @@ A \emph{pipeline} is the ordered list of steps applied to one picture; a step is
 \item \textbf{Searched chains can mislead when checked on few pictures.} The 3-step chain found for made-up plastic on six held-out pictures (Richardson--Lucy, unsharp, guided DCP) scores \pnPmR~dB over all 36, below doing nothing (\pnPmN).
 \end{itemize}
 \textbf{Operations we designed from our findings} (\texttt{restore/derived.py}; each uses a constant we measured, nothing is tuned on the test pictures):
-{\footnotesize\renewcommand{\arraystretch}{1.05}\begin{longtable}{p{3.0cm}p{5.6cm}p{9.0cm}}\toprule
+{\footnotesize\renewcommand{\arraystretch}{1.05}\begin{longtable}{p{2.8cm}p{5.2cm}p{7.9cm}}\toprule
 Operation & Idea, from which finding & Result\\\midrule\endfirsthead
 \toprule
 Operation & Idea, from which finding & Result\\\midrule\endhead
@@ -205,6 +232,7 @@ They gain wherever the model is exact (made-up pictures, up to $+1.4$~dB) and no
 
 %--------------------------------------------------------------------
 \section{Results: what works, made-up against real}\label{sec:results}
+\key{Only haze is clearly repairable. On milky water and raindrops leaving the photo alone is best, and DCP hurts every medium except haze.}
 \begin{table}[!htb]\centering\scriptsize\input{tables/overview.tex}\caption{PSNR averaged over all pictures of each kind; ``gain'' is the change against doing nothing, so positive means the method helps. The best single method is shown (plastic: applied to the whole picture).}\end{table}
 \textbf{Reading the table, medium by medium.}
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
@@ -213,27 +241,18 @@ They gain wherever the model is exact (made-up pictures, up to $+1.4$~dB) and no
 \item \textbf{Raindrops cannot be repaired by global methods:} drops replace patches of the scene, and no operation on the whole picture can bring them back.
 \item \textbf{Plastic (our photos).} \emph{Half the lens covered:} none of the 23 existing methods beats doing nothing (choosing the best on seven scenes and testing on the eighth picks ``nothing'' every time); our adaptive sharpening does, by \pnPhAsg~dB (\pnPhAsn\ scenes, SSIM \pnPhAss). \emph{Whole lens covered:} mild unsharp masking helps a little (SSIM $+0.068$ on all 8 scenes; PSNR $+0.30\pm0.41$, within noise); the Wiener deblur raises the PSNR of blurred pictures by 0.6~dB on 8 of 8 scenes. Tone and haze methods hurt (Retinex $-12$ and $-6$~dB, histogram methods $-2$ to $-5$).
 \end{itemize}
-\begin{figure}[!htb]\centering
-\begin{minipage}[t]{0.535\textwidth}\centering\vspace{0pt}
-\includegraphics[width=\linewidth]{pipeline_haze.jpg}\\[-1pt]{\scriptsize\textbf{(a)} \REAL\ Haze, step by step: hazy photo, dark channel, transmission, DCP result, DCP then CLAHE, fusion, local-glow subtraction, clear photo.}\\[5pt]
-\includegraphics[width=\linewidth]{pipeline_haze_chain.jpg}\\[-1pt]{\scriptsize\textbf{(b)} The chain hist\_eq $>$ clahe $>$ dcp\_guided on made-up haze (row 1, 13.1 to 15.8 dB) and on a real photo (row 2); row 3: DCP then CLAHE on a real photo (11.0 to 14.3 dB).}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.455\textwidth}\centering\vspace{0pt}
-\includegraphics[width=\linewidth]{report_ba_water.jpg}\\[-1pt]{\scriptsize\textbf{(c)} \SYN\ Open-sea water: the colour cast is removed by red compensation then von Kries; UDCP (column 2) makes it worse.}\\[5pt]
-\includegraphics[width=\linewidth]{plastic_full_example.jpg}\\[-1pt]{\scriptsize\textbf{(d)} \REAL\ Plastic over the whole lens: shot, best global repair (unsharp mask), best local repair, reference. Mild sharpening is visibly crisper.}
-\end{minipage}
-\caption{The repairs that work. (a) and (b) haze, (c) water with a colour cast, (d) plastic over the whole lens.}\end{figure}
-\begin{figure}[!htb]\centering
-\begin{minipage}[t]{0.47\textwidth}\centering\vspace{0pt}
-\includegraphics[width=\linewidth]{report_ba_real_haze.jpg}\\[-1pt]{\scriptsize\textbf{(a)} \REAL\ Real haze, four datasets: hazy photo, DCP, DCP then CLAHE, fusion after DCP, clear photo. Brightness and structure come back; a blue cast remains in the densest fog.}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.51\textwidth}\centering\vspace{0pt}
-\includegraphics[width=.88\linewidth]{pipeline_water.jpg}\\[-1pt]{\scriptsize\textbf{(b)} The water chain red\_comp $>$ von\_kries $>$ unsharp on four kinds of water. Made-up open sea (13.2 to 16.3 dB) and a real ocean photo improve; made-up milky water (14.7 to 14.2) and the real tank (18.2 to 16.7) get worse. The ocean photo (row 4) is from UIEB~\cite{uieb}.}
-\end{minipage}
-\caption{Real pictures: where the repairs work and where they do not.}\end{figure}
+\subsection*{Before and after, medium by medium}
+Each figure shows the spoiled picture, the result of the recommended steps (or, where nothing helps, a typical attempt) and the clean reference, with PSNR and SSIM under each. Where the steps help we show the picture where they help most, so the change is easy to see; the averages are in Table~1 and Section~\ref{sec:pipes}.
+\begin{figure}[!htb]\centering\includegraphics[width=0.72\textwidth]{ba_haze.jpg}\caption{\REAL\ \textbf{Haze} (NH-HAZE): before, after guided DCP $\to$ gray-world $\to$ CLAHE ($+8.8$~dB on this pair; $+3.15$~dB on average over 185 pairs), reference. DCP removes the fog, gray-world the blue cast, CLAHE restores contrast.}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=0.6\textwidth]{ba_water_madeup.jpg}\caption{\SYN\ \textbf{Water, made-up sea}: the blue-green cast is removed by red compensation $\to$ von Kries ($+4.7$~dB here, $+2.7$ on average).}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=0.66\textwidth]{ba_water_tank.jpg}\caption{\REAL\ \textbf{Water, real milky tank} (TUB): milk scatters light like fog; DCP darkens and shifts the colours ($-6.2$~dB here, $-7.2$ on average). The best method gains only $+0.10$~dB.}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=0.72\textwidth]{ba_raindrops.jpg}\caption{\REAL\ \textbf{Raindrops on glass}: each drop hides a patch of the scene; flat-field then unsharp masking makes it worse ($-4.8$~dB). No global filter can restore what a drop hides.}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=0.56\textwidth]{ba_plastic_half.jpg}\caption{\REAL\ \textbf{Plastic over half the lens} (our photo): our adaptive sharpening restores the smeared part without over-sharpening the crisp part ($+1.4$~dB here, $+0.25$ on average, better on 6 of 8 scenes).}\end{figure}
+\begin{figure}[!htb]\centering\includegraphics[width=0.49\textwidth]{ba_plastic_whole.jpg}\hfill\includegraphics[width=0.49\textwidth]{ba_plastic_layers.jpg}\caption{\REAL\ \textbf{Plastic over the whole lens} (left, outdoor, $+2.4$~dB) and \textbf{two layers of sheet} (right, indoor, $+1.1$~dB): the blur is the same everywhere, so plain unsharp masking works.}\end{figure}
 
 %--------------------------------------------------------------------
 \section{Our own plastic photographs, in detail}\label{sec:plastic}
+\key{With plastic over half the lens, ordinary sharpening ruins the sharp half; our adaptive sharpening, which restores only the detail each place lost, is the only step that helps.}
 Plastic was the one medium with no public data, so we made our own: \textbf{8 outdoor scenes}, each shot with a hand-held phone with no plastic (the reference), with transparent plastic over \emph{half} the lens, and over the \emph{whole} lens.
 \textbf{Lining the pictures up.} The phone moved between shots, so a plain PSNR would score camera shake. We match SIFT keypoints~\cite{lowe} between shot and reference, keep the matches that agree on one perspective transform (RANSAC~\cite{ransac}; scikit-image~\cite{skimage}) and warp the \emph{reference} onto the shot. All 16 pairs aligned (84 to 1982 agreeing matches; PSNR up by 1.6 to 7.5~dB).
 
@@ -262,6 +281,7 @@ Plastic was the one medium with no public data, so we made our own: \textbf{8 ou
 
 %--------------------------------------------------------------------
 \section{A second plastic set: layers, and does the plastic model generalise?}\label{sec:layers}
+\key{The plastic pipeline carries over to stacked sheets, and the model ranks the methods correctly at mild strength; what it misses is the share of light that passes the sheet unblurred.}
 \textbf{The photographs.} One indoor room, shot through four different plastic sheets, each as one layer and as two layers, plus a shot with no plastic (7 shots). Two were so smeared that the aligner found too few matching points (type 1 with two layers, type 3 with one layer); they are left out, not forced. One two-layer shot that would not match the sharp reference was matched to its one-layer twin and the two alignments were chained. That leaves 3 one-layer and 2 two-layer pairs (\texttt{run\_plastic\_layers.py}).
 
 \textbf{What helps.} The same two steps as on the outdoor photographs: unsharp masking gains $+1.06\pm0.27$~dB with one layer (3 of 3 pairs) and $+0.84\pm0.31$ with two (2 of 2); our adaptive sharpening gains $+0.23$ and $+0.15$ (every pair). Tone and haze methods lose, as before.
@@ -280,6 +300,7 @@ Plastic was the one medium with no public data, so we made our own: \textbf{8 ou
 \textbf{So:} the plastic pipeline generalises (unsharp when the whole lens is covered, adaptive sharpening when coverage is partial or unknown), and the model ranks methods correctly at mild strength, but a faithful plastic model needs an unscattered share.
 
 \section{Can made-up pictures stand in for real ones?}\label{sec:agree}
+\key{Computer-made pictures are a good stand-in only when they reproduce the real mechanism, not just the average brightness and contrast.}
 For each medium we ask whether made-up and real pictures \emph{rank the methods in the same order} (rank correlation: $+1$ same order, $0$ unrelated, $-1$ opposite).
 \begin{figure}[!htb]\centering\includegraphics[width=.6\textwidth]{agreement.png}\caption{\BOTH\ Rank agreement of the methods, made-up against real. Bars with intervals come from resampling scenes and pairs. Plastic uses our 8 real half-lens scenes.}\end{figure}
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
@@ -290,6 +311,7 @@ For each medium we ask whether made-up and real pictures \emph{rank the methods 
 
 %--------------------------------------------------------------------
 \section{Looking inside: order, length, local against global, and the limits}\label{sec:inside}
+\key{Order matters, two or three steps suffice, and even perfect steps stay 13 to 26 dB below the ideal because $t$ and $A$ must be estimated.}
 \begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
 \item \textbf{Order matters,} by up to 3.1~dB for the same steps. On haze, a contrast chain \emph{before} DCP (hist\_eq $>$ clahe $>$ dcp\_guided) beats DCP alone (13.66 against 12.86 dB); on water, red-channel compensation then von Kries beats DCP by $+5.0$~dB (18.03 against 13.05). An extra step is not free: histogram equalisation after gray-world helps haze ($+3.8$~dB) but after DCP hurts ($-1.5$~dB), and tuning the settings inside the best chains gains only 0.1 to 0.5~dB, so the order matters more than the settings.
 \item \textbf{Two to three steps are enough.} The damage is a blur and a per-colour affine map, which composes into one map, so it is invertible in one or two steps; the calculation in Section~\ref{sec:designed} confirms it on every kind of picture (a 4th step never helps).
@@ -298,7 +320,7 @@ For each medium we ask whether made-up and real pictures \emph{rank the methods 
 \item \textbf{Stacked media} (two or three at once): undoing the outermost layer first against the innermost changes the score little and not consistently (haze+glass 10.34 against 10.59~dB; haze+plastic 9.34 against 9.96; water+glass 15.24 against 15.35); searched chains rarely beat the best single step.
 \item \textbf{The best possible is far away.} The true inverse (with the true $t$ and $A$) scores 30.9 dB on haze, 46.1 on water and 30.8 on plastic; the best chains reach 13.5, 18.0 and 17.2. The limit is \emph{estimation}, not the number of steps. The formula for the ceiling is exact where the damage is affine (water: predicted 45.9, measured 46.1 dB).
 \end{itemize}
-\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}p{15.2cm}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}p{13.7cm}}
 \caption{Global against local, per medium (change in PSNR against running the same method on the whole picture).}\\
 \toprule
 Medium & Run tile by tile instead of on the whole picture\\\midrule\endfirsthead
@@ -313,7 +335,8 @@ Plastic, half lens (real) & \textbf{Zero on average over 23 methods} ($+0.06$, $
 
 %--------------------------------------------------------------------
 \section{Conclusions, limits and what next}\label{sec:conc}
-\begin{center}\small\begin{tabular}{p{2.2cm}p{15.8cm}}\toprule
+\key{Haze: DCP plus a contrast step. Milky water and raindrops: leave alone. Plastic: sharpen, gently everywhere or adaptively where only part is covered.}
+\begin{center}\small\begin{tabular}{p{2.2cm}p{14.1cm}}\toprule
 Medium & What to do (best evidence, real pictures first)\\\midrule
 Haze & DCP, then a contrast step (CLAHE); or fusion after DCP; or subtract the local glow. Best 3-step real chain: guided DCP, gray-world, CLAHE. Never stop at DCP alone.\\
 Water & Milky tank water: do nothing (no method gains more than 0.1~dB); never DCP. Open-sea colour casts: colour correction (red compensation, von Kries).\\
@@ -324,7 +347,7 @@ Plastic & Partial or unknown coverage: our adaptive sharpening (\pnPhAsg~dB; gai
 \textbf{Next.} Recalibrate the plastic presets to the photographs; more plastic scenes (indoors, other sheets, a second phone); test the adaptive sharpening on more scenes and other smears (glass film, milky water); own captures of glass and stacks.}
 
 \subsection*{What the proposal promised, and where it is}
-\begin{center}\scriptsize\renewcommand{\arraystretch}{1.05}\begin{tabular}{p{1.3cm}p{12.9cm}p{3.1cm}}\toprule
+\begin{center}\scriptsize\renewcommand{\arraystretch}{1.05}\begin{tabular}{p{1.3cm}p{11.5cm}p{3.1cm}}\toprule
 Item & Status in this work & Where\\\midrule
 D1 & \textbf{Partly:} public sets curated (185 haze, 1,183 tank, 58 raindrop pairs) and our 16 plastic pairs; no own haze, water, glass-dirt or stacked captures. & \S\ref{sec:data}, \S\ref{sec:plastic}\\
 D2--D3 & \textbf{Done:} four damage models, milky water, calibrated presets, 288 matched made-up pairs, an interactive demo page. & \S\ref{sec:problem}, \S\ref{sec:data}\\
