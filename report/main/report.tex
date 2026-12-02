@@ -29,7 +29,7 @@
          arr/.style={-{Stealth},thick}}
 
 \title{\vspace{-6mm}{\color{accent}\Huge\bfseries Seeing Through Haze, Water, Glass and Plastic}\\[6pt]\large Which classical methods restore visibility, and can made-up pictures predict real ones?}
-\author{Shaik Areesh (2026909008), Noel Alex Jacob (2025201085), Sri Harshit K (2024102022)\\ Digital Image Processing (CS7.404), IIIT Hyderabad \quad\textperiodcentered\quad 2 December 2026\\[3pt] Code and results: \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{github.com/N03L-22/DIP\_PROJ\_Draft}}}
+\author{Shaik Areesh (2026909008), Noel Alex Jacob (2025201085), Sri Harshit K (2024102022)\\ Digital Image Processing (CS7.404), IIIT Hyderabad \quad\textperiodcentered\quad 2 December 2026\\[3pt] Code and results: \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{github.com/N03L-22/DIP\_PROJ\_Draft}} \quad\textperiodcentered\quad Data: \href{https://drive.google.com/drive/folders/1kLlLEI4aCVWAzTO1Z-kGcbBhaDT7EHzH}{Google Drive folder}}
 \date{}
 
 \input{tables/pipeline_numbers.tex}
@@ -359,7 +359,7 @@ D10 & Recommended pipeline per medium, this report, the full report, README and 
 \end{tabular}\end{center}
 
 \subsection*{Reproducibility}
-{\footnotesize\textbf{Code and runs.} Python 3.12 with NumPy 2.5.4, SciPy 1.18.1, scikit-image 0.26.0 and Pillow 13.0.0; CPU only, at most 16 worker processes and 16~GB of memory. \texttt{code/experiments/run\_stages.py} reruns every stage in about 9 minutes on 16 cores (the plastic stage takes 2 to 3 minutes); stages are resumable and deterministic (one random generator is shared with the demo page); 110 unit checks pass (21 models, 78 restoration and metrics, 11 parallel runner) and the Python models agree with the demo page's JavaScript to $2\times10^{-16}$. Every number in this report is read from \texttt{results/tables/} by \texttt{code/experiments/make\_short\_report\_assets.py}. Repository: \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (code, result tables, a notebook on sample real pictures, and the log of findings F1 to F85). Journey report with every experiment: \texttt{report/journey/journey.pdf}. Equations: \texttt{docs/model-equations.md}.
+{\footnotesize\textbf{Code and runs.} Python 3.12 with NumPy 2.5.4, SciPy 1.18.1, scikit-image 0.26.0 and Pillow 13.0.0; CPU only, at most 16 worker processes and 16~GB of memory. \texttt{code/experiments/run\_stages.py} reruns every stage in about 9 minutes on 16 cores (the plastic stage takes 2 to 3 minutes); stages are resumable and deterministic (one random generator is shared with the demo page); 110 unit checks pass (21 models, 78 restoration and metrics, 11 parallel runner) and the Python models agree with the demo page's JavaScript to $2\times10^{-16}$. Every number in this report is read from \texttt{results/tables/} by \texttt{code/experiments/make\_short\_report\_assets.py}. Repository: \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (code, result tables, a notebook on sample real pictures, and the log of findings F1 to F85). Data (datasets as used, our plastic photographs): \href{https://drive.google.com/drive/folders/1kLlLEI4aCVWAzTO1Z-kGcbBhaDT7EHzH}{\texttt{drive.google.com/drive/folders/1kLlLEI4aCVWAzTO1Z-kGcbBhaDT7EHzH}}. Journey report with every experiment: \texttt{report/journey/journey.pdf}. Equations: \texttt{docs/model-equations.md}.
 \textbf{Protocol.} Chains are searched on one set of pictures, their length and settings chosen on a second, and scored on a third that never influenced a choice; rank agreements carry 90 to 95\% intervals from resampling scenes and pairs (1000 to 2000 draws); picking the best of many settings is optimistic, so the plastic photographs also get a leave-one-scene-out check.}
 
 \section{Individual contributions}\label{sec:contrib}
@@ -374,7 +374,7 @@ D10 & Recommended pipeline per medium, this report, the full report, README and 
 
 \textbf{Shared by all three:} planning the made-up (synthetic) models, taking the plastic photographs, planning and reviewing the real-data experiments, the conclusions (\S\ref{sec:conc}) and the presentation.
 \textbf{Implementation and AI assistance:} the team chose the data, the pipelines to try, the made-up and real experiments, and tested every result; Claude Code (Anthropic) implemented most of the code, analyses and text at the team's request. The GitHub history records this: Claude is the author of most commits, each member of the commits that are mainly theirs, and every commit lists the others as co-authors. Full session logs: \texttt{chat\_history/}.\par
-\textbf{Code:} \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (branch \texttt{main}; the pre-clean-up version is on branch \texttt{full}).
+\textbf{Code:} \href{https://github.com/N03L-22/DIP_PROJ_Draft}{\texttt{https://github.com/N03L-22/DIP\_PROJ\_Draft}} (branch \texttt{main}; the pre-clean-up version is on branch \texttt{full}). \textbf{Data:} \href{https://drive.google.com/drive/folders/1kLlLEI4aCVWAzTO1Z-kGcbBhaDT7EHzH}{Google Drive folder}.
 
 \begin{multicols}{2}\scriptsize\setlength{\parindent}{0pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
 \begin{thebibliography}{99}
