@@ -1,0 +1,9 @@
+scenario,method,pictures,psnr_gain,psnr_gain_se,better_on,affine_gain
+real half lens,unsharp,8,-0.8949,0.4059,2/8,-0.3443
+real half lens,adaptive_sharpen,8,0.2451,0.1827,6/8,0.3615
+real whole lens,unsharp,8,0.2978,0.4071,4/8,0.4172
+real whole lens,adaptive_sharpen,8,0.15,0.105,6/8,0.2392
+real 1 layer,unsharp,3,1.0594,0.2671,3/3,0.8253
+real 1 layer,adaptive_sharpen,3,0.229,0.0554,3/3,0.2903
+real 2 layers,unsharp,2,0.8425,0.3063,2/2,0.972
+real 2 layers,adaptive_sharpen,2,0.1466,0.0641,2/2,0.2033

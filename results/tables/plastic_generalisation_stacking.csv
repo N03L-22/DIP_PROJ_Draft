@@ -1,0 +1,3 @@
+scenario,condition,picture,check,squared_rms,unchanged_rms,sigma_1_px,sigma_2_px,sigma_2_predicted_px
+layers,2 from 1,type2,stacking,0.0162,0.2392,0.65,0.9,0.9192
+layers,2 from 1,type4,stacking,0.1349,0.0617,1.05,1.15,1.4849
