@@ -1,10 +1,10 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><style>@page{size:A4;margin:16mm} body{font-family:Inter,Arial,sans-serif;color:#1F2937;font-size:11.5pt;line-height:1.5}h1{font-family:'Space Grotesk',Arial;color:#14213D;font-size:20pt;margin:0 0 6pt} h2{font-family:'Space Grotesk',Arial;color:#1F6F7F;font-size:13pt;margin:14pt 0 2pt;break-after:avoid}table{border-collapse:collapse;margin:6pt 0} td{border-bottom:1px solid #DDD7CA;padding:4pt 8pt} tr:first-child td{background:#E6E1D5;font-weight:600} p{margin:3pt 0}</style></head><body><h1>Speaker guide: Seeing Through Haze, Water, Glass and Plastic</h1>
-<p><b>Total: 9:18 for 17 slides, 874 spoken words.</b> At a typical Indian-English presenting pace of about 120 to 130 words a minute the words take about 7 minutes; the rest of the 9:18 is for pointing at pictures, pauses and slide changes. The script uses short sentences and everyday words; say it in your own words rather than reading it.</p>
-<p><b>The slot is strictly 10 minutes;</b> this script runs about 9 minutes, leaving a margin. Each member presents the work they own; the slides themselves do not say who presents what.</p>
+<p><b>Total: 9:48 for 17 slides, 937 spoken words.</b> At a typical Indian-English presenting pace of about 120 to 130 words a minute the words take about 7 minutes; the rest of the 9:48 is for pointing at pictures, pauses and slide changes. The script uses short sentences and everyday words; say it in your own words rather than reading it.</p>
+<p><b>The slot is strictly 10 minutes;</b> this script runs 9:48, leaving a small margin for slide changes. Each member presents the work they own; the slides themselves do not say who presents what.</p>
 <table><tr><td>Part</td><td>Slides</td><td>Topic</td><td>Time</td></tr>
-<tr><td>Noel Alex Jacob (data, haze)</td><td>1 to 8</td><td>title, contributions, problem, motivation, background, comparison with the DCP paper, haze</td><td>4:33</td></tr>
-<tr><td>Shaik Areesh (water, glass)</td><td>9 to 12</td><td>overall result, water, raindrops, the pipelines</td><td>2:15</td></tr>
-<tr><td>Sri Harshit K (plastic)</td><td>13 to 17</td><td>plastic, layers, generalisation, conclusions</td><td>2:30</td></tr>
+<tr><td>Noel Alex Jacob (data, haze)</td><td>1 to 8</td><td>title, contributions, problem, motivation, background, comparison with the DCP paper, haze</td><td>4:23</td></tr>
+<tr><td>Shaik Areesh (water, glass)</td><td>9 to 12</td><td>overall result, water, raindrops, the pipelines</td><td>2:45</td></tr>
+<tr><td>Sri Harshit K (plastic)</td><td>13 to 17</td><td>plastic, layers, generalisation, conclusions</td><td>2:40</td></tr>
 </table><p><b>Tips.</b> Speak to the picture: point at before, after and reference. Say numbers once, slowly (&quot;twelve to fifteen decibels&quot;). PSNR: higher is better, +1 dB is a small visible gain. If time runs short, shorten the background slides (5 and 6), not the results.</p>
 <h2>Slide 1 · Seeing Through Haze, Water, Glass and Plastic  </h2>
 <p><i>Noel Alex Jacob · 0:00 to 0:08 (8 s, 12 words)</i></p>
@@ -19,43 +19,43 @@
 <p><i>Noel Alex Jacob · 1:18 to 1:48 (30 s, 57 words)</i></p>
 <p>Why does it matter? Cars, drones and CCTV must see in fog and rain. Underwater inspection works in murky water. Everyday cameras sit behind dirty or scratched plastic. Classical methods are cheap, need no training data, and are explainable. And most methods are only tested on synthetic pictures, so we wanted to check if that is trustworthy.</p>
 <h2>Slide 5 · I = t·J + A·(1 − t), and restoring means J = (I − A)/t + A  </h2>
-<p><i>Noel Alex Jacob · 1:48 to 2:33 (45 s, 83 words)</i></p>
+<p><i>Noel Alex Jacob · 1:48 to 2:28 (40 s, 83 words)</i></p>
 <p>One equation covers all four media. The picture we see is part of the clean scene, t times J, plus some glow from the medium, A times one minus t. For haze, t falls with distance. For water, each colour has its own t, and red disappears first. Raindrops hide small patches. Plastic also blurs. If we knew t and A we could simply reverse it. The real difficulty is that t and A are unknown and must be guessed from one photo.</p>
 <h2>Slide 6 · The baseline, the scores and the data  </h2>
-<p><i>Noel Alex Jacob · 2:33 to 3:08 (35 s, 69 words)</i></p>
+<p><i>Noel Alex Jacob · 2:28 to 3:03 (35 s, 69 words)</i></p>
 <p>A few definitions. DCP, the dark channel prior, is our baseline: in clear photos most patches have a very dark pixel, so haze shows up as a lifted dark channel. We score with PSNR in decibels, higher is better, and SSIM for structure, always compared with doing nothing. We use made-up pairs where the answer is exact, and real pairs, and we compare their rankings with a rank correlation.</p>
 <h2>Slide 7 · Where our results differ from the published ones  </h2>
-<p><i>Noel Alex Jacob · 3:08 to 3:53 (45 s, 87 words)</i></p>
+<p><i>Noel Alex Jacob · 3:03 to 3:43 (40 s, 87 words)</i></p>
 <p>Now, how do we compare with the original papers? On the left, the DCP paper says about ninety percent of pixels in clear outdoor photos are dark. On our clear photos it is only forty to sixty percent, so DCP sees fog that is not there; that is why it needs a brightness step after it. On the right, our pipelines against published ones on the same pictures: better on real haze, on sea water and on half-covered plastic, worse on the milky tank and whole-lens plastic.</p>
 <h2>Slide 8 · Haze: the one medium we can clearly repair  </h2>
-<p><i>Noel Alex Jacob · 3:53 to 4:33 (40 s, 53 words)</i></p>
+<p><i>Noel Alex Jacob · 3:43 to 4:23 (40 s, 53 words)</i></p>
 <p>Haze, which I worked on: a real foggy photo, our result, and the clean photo. Three steps: DCP removes the fog, gray-world removes the blue cast, CLAHE brings back contrast. Over 185 pairs this goes from 12 to 15.15 decibels, and a fourth step never helps. Now Areesh will show the other media.</p>
 <h2>Slide 9 · Only haze is clearly repairable; DCP often hurts  </h2>
-<p><i>Shaik Areesh · 4:33 to 5:13 (40 s, 56 words)</i></p>
-<p>Thank you. Here are the results on real photos for all four media. Right of the line is better than doing nothing, left is worse. Only haze is clearly repairable. For tank water, raindrops and half-covered plastic, nothing beats leaving the photo alone. And DCP, in orange, loses three to ten decibels wherever its assumption fails.</p>
+<p><i>Shaik Areesh · 4:23 to 5:08 (45 s, 60 words)</i></p>
+<p>Thank you. Here are the results on real photos for all four media, averaged over every pair. Right of the line is better than doing nothing, left is worse. Only haze is clearly repairable. For tank water, raindrops and half-covered plastic, nothing beats leaving the photo alone. And DCP, in orange, loses three to ten decibels wherever its assumption fails.</p>
 <h2>Slide 10 · Water: fixed when made up, not when real  </h2>
-<p><i>Shaik Areesh · 5:13 to 5:48 (35 s, 49 words)</i></p>
-<p>Water. Our computer-made sea water is fixed nicely by colour correction, plus 2.7 decibels. But the real tank is milky: it scatters light like fog. There the best method gains only 0.1 decibel, and DCP makes it clearly worse. Our first water model was the wrong kind of water.</p>
+<p><i>Shaik Areesh · 5:08 to 5:53 (45 s, 70 words)</i></p>
+<p>Water, which I worked on. Our computer-made sea water is fixed nicely by colour correction, plus 2.7 decibels. But the real tank is milky: it scatters light like fog. There the best method gains only 0.1 decibel, and DCP makes it clearly worse. Our first water model was the wrong kind of water, so we built a milky-water model; it gave the same verdict and matched the real ranking better.</p>
 <h2>Slide 11 · Raindrops: every global filter makes it worse  </h2>
-<p><i>Shaik Areesh · 5:48 to 6:08 (20 s, 27 words)</i></p>
-<p>Raindrops hide the scene behind them. A filter cannot invent what is hidden, so every step loses one to three decibels. Keep the photo as it is.</p>
+<p><i>Shaik Areesh · 5:53 to 6:23 (30 s, 42 words)</i></p>
+<p>Raindrops hide the scene behind them: each drop works like a tiny lens and shows a blurred copy of something else. A filter cannot invent what is hidden, so every step loses one to three decibels. Keep the photo as it is.</p>
 <h2>Slide 12 · Never more than three steps  </h2>
-<p><i>Shaik Areesh · 6:08 to 6:48 (40 s, 49 words)</i></p>
-<p>So, the practical answer: the steps for each medium, with the score after every step. Green means stop here, red makes it worse, violet is our own operation. Never more than three steps, and the order of the steps matters more than their settings. Harshit will now cover plastic.</p>
+<p><i>Shaik Areesh · 6:23 to 7:08 (45 s, 52 words)</i></p>
+<p>So, the practical answer of the project: the steps for each medium, with the score after every step. Green means stop here, red makes it worse, violet is our own operation. Never more than three steps, and the order of the steps matters more than their settings. Harshit will now cover plastic.</p>
 <h2>Slide 13 · Half-covered lens: only our sharpening helps  </h2>
-<p><i>Sri Harshit K · 6:48 to 7:28 (40 s, 56 words)</i></p>
+<p><i>Sri Harshit K · 7:08 to 7:48 (40 s, 56 words)</i></p>
 <p>Thank you. Plastic over half the lens: one side blurred, one side sharp. Normal sharpening ruins the sharp side, so none of 23 methods beat doing nothing. Our adaptive sharpening adds back only the detail each place lost. It is the only step that helps: plus 0.25 decibels on average, better on six of eight scenes.</p>
 <h2>Slide 14 · Whole lens or two layers: unsharp mask works  </h2>
-<p><i>Sri Harshit K · 7:28 to 7:58 (30 s, 34 words)</i></p>
-<p>When the whole lens is covered, the blur is the same everywhere, so plain unsharp masking works. Our new indoor photos with one and two layers show the same: plus 1.06 and 0.84 decibels.</p>
+<p><i>Sri Harshit K · 7:48 to 8:23 (35 s, 54 words)</i></p>
+<p>When the whole lens is covered, the blur is the same everywhere, so plain unsharp masking works. Our new indoor photos with one and two layers show the same: plus 1.06 and 0.84 decibels. Two of the seven layer shots were too blurred to align, so we left them out rather than force them.</p>
 <h2>Slide 15 · Plastic model: right ranking, one missing term  </h2>
-<p><i>Sri Harshit K · 7:58 to 8:38 (40 s, 57 words)</i></p>
+<p><i>Sri Harshit K · 8:23 to 9:08 (45 s, 57 words)</i></p>
 <p>Does our plastic model generalise to both kinds of photos? At mild strength it ranks the methods almost like all four real sets, 0.75 to 0.86. Theory says two sheets should square the effect: this held for one sheet type, not the other. And real plastic always lets some light through unblurred, which our model is missing.</p>
 <h2>Slide 16 · What to do, medium by medium  </h2>
-<p><i>Sri Harshit K · 8:38 to 9:13 (35 s, 54 words)</i></p>
+<p><i>Sri Harshit K · 9:08 to 9:43 (35 s, 54 words)</i></p>
 <p>To conclude: for haze, DCP then a contrast step. For milky water and raindrops, leave the photo alone. For plastic, gentle unsharp masking, or our adaptive sharpening when only part is covered. Synthetic pictures help only when they copy the real mechanism, and the real limit is guessing t and A from one photo.</p>
 <h2>Slide 17 · Thank you  </h2>
-<p><i>Sri Harshit K · 9:13 to 9:18 (5 s, 8 words)</i></p>
+<p><i>Sri Harshit K · 9:43 to 9:48 (5 s, 8 words)</i></p>
 <p>Thank you. We are happy to take questions.</p>
 <h2>Likely questions, short answers</h2>
 <ul><li><b>Why no deep learning?</b> The course is about classical tools; the question is how far they go, and where they stop.</li>
