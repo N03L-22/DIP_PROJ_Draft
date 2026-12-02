@@ -54,7 +54,7 @@ DIP_PRESETS=calibrated .venv/bin/python code/experiments/run_stages.py     # run
 .venv/bin/python code/experiments/run_subtraction_combos.py                # subtraction combined with the other tools
 .venv/bin/python code/experiments/analyse_chain_limits.py                  # the mathematical ceilings for chains
 .venv/bin/python code/experiments/run_longer_chains.py                     # chains of 1 to 5 steps, synthetic; run_longer_chains_real.py: real haze and tank water
-.venv/bin/python code/experiments/make_report_tables.py && .venv/bin/python code/experiments/make_report_figures.py && .venv/bin/python code/experiments/make_water_figures.py && .venv/bin/python code/experiments/make_pipeline_figures.py   # then: cd report/final && pdflatex report.tex (twice)
+.venv/bin/python code/experiments/make_report_tables.py && .venv/bin/python code/experiments/make_report_figures.py && .venv/bin/python code/experiments/make_water_figures.py && .venv/bin/python code/experiments/make_pipeline_figures.py   # then: cd report/journey && pdflatex report.tex (twice)
 .venv/bin/python code/experiments/run_outdoor_haze.py                      # indoor, outdoor and refined synthetic haze against the 185 real haze pairs
 .venv/bin/python code/experiments/check_agreement_stability.py              # bootstrap intervals of the synthetic-against-real agreement numbers
 .venv/bin/python code/experiments/check_model_refinements.py               # nested models fitted to the real pairs (which refinements the real pictures need)
@@ -64,7 +64,7 @@ DIP_PRESETS=calibrated .venv/bin/python code/experiments/run_stages.py     # run
 .venv/bin/python code/experiments/validate_plastic_model.py                # synthetic plastic against the photographs: signature and nested fits
 DIP_PRESETS=calibrated .venv/bin/python code/experiments/analyse_pipeline_steps.py   # score after every step of each medium's pipeline (about 3 minutes)
 .venv/bin/python code/experiments/evaluate_designed_operations.py               # our designed operations (restore/derived.py) against the existing ones, plastic
-.venv/bin/python code/experiments/make_short_report_assets.py              # tables and figures of the 8-page short report (report/short/); then: cd report/short && pdflatex report_short.tex (twice)
+.venv/bin/python code/experiments/make_short_report_assets.py              # tables and figures of the 10-page main report (report/main/); then: cd report/main && pdflatex report.tex (twice)
 .venv/bin/python code/experiments/check_plastic_coverage.py                # does partial coverage (degrade/plastic.py coverage) make synthetic plastic rank the methods like the photographs?
 .venv/bin/python code/experiments/analyse_gap.py                           # DCP given the true glow and transmission piece by piece
 .venv/bin/python code/experiments/run_theory_chains.py                     # chains derived from the inverse equations (stretch_rgb, matched Wiener)

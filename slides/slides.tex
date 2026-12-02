@@ -1,6 +1,6 @@
 % 15-minute talk, three speakers (no speaker tags on the slides). Order: the problem and the method, what works per medium, then
 % how our approximations compare with theory and the literature. One idea per frame, no overlays.
-% Build: pdflatex slides.tex (twice). Every number is taken from results/tables/ or report/short/ (see the comment on each chart).
+% Build: pdflatex slides.tex (twice). Every number is taken from results/tables/ or report/main/ (see the comment on each chart).
 \documentclass[aspectratio=169,11pt]{beamer}
 \usetheme{Madrid}
 \usecolortheme{default}
@@ -9,7 +9,7 @@
 \usepackage{booktabs,array,tabularx,tikz,pgfplots,amsmath}
 \usetikzlibrary{arrows.meta,calc,positioning}
 \pgfplotsset{compat=1.17}
-\graphicspath{{../report/short/figures/}{../results/figures/}}
+\graphicspath{{../report/main/figures/}{../results/figures/}}
 \setbeamerfont{frametitle}{size=\large\bfseries}
 \newcommand{\SYN}{\textcolor{orange!85!black}{\textbf{[SYNTHETIC]}}}
 \newcommand{\REAL}{\textcolor{teal!80!black}{\textbf{[REAL]}}}
@@ -126,7 +126,7 @@ Plastic & dims, tints, \emph{blurs}: $t\kappa(h*J)+A(1-t)$ & the blur; often cov
 \end{frame}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% PART 2: what works
-% numbers: report/short/tables/overview.tex
+% numbers: report/main/tables/overview.tex
 \begin{frame}{What works: only haze is clearly repairable}
 \begin{columns}[c]
 \begin{column}{0.58\textwidth}
@@ -153,7 +153,7 @@ Plastic & dims, tints, \emph{blurs}: $t\kappa(h*J)+A(1-t)$ & the blur; often cov
 \end{columns}
 \end{frame}
 
-% numbers: report/short/tables/pipeline_numbers.tex
+% numbers: report/main/tables/pipeline_numbers.tex
 \begin{frame}{Haze: three steps, then stop}
 \begin{columns}[c]
 \begin{column}{0.42\textwidth}
@@ -322,7 +322,7 @@ Plastic, whole lens & unsharp mask: 18.28 $\to$ \textbf{18.58}~dB & 1\\
 \end{columns}
 \end{frame}
 
-% numbers: report/short/tables/literature_comparison.tex and better_inverses.tex
+% numbers: report/main/tables/literature_comparison.tex and better_inverses.tex
 \begin{frame}{Against published methods, and against better inverses}
 \begin{columns}[c]
 \begin{column}{0.50\textwidth}
@@ -357,7 +357,7 @@ Plastic, whole lens & unsharp mask: 18.28 $\to$ \textbf{18.58}~dB & 1\\
 \end{columns}
 \end{frame}
 
-% numbers: report/short/report_short.tex, Section "Looking inside"
+% numbers: report/main/report.tex, Section "Looking inside"
 \begin{frame}{How far from the best possible?}
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}

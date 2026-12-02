@@ -134,7 +134,7 @@ Tables `severity_<medium>.csv`, figures `severity_<medium>.png`: PSNR at 0.25× 
 - **Subtraction (F58).** Local-glow subtraction alone ties DCP then CLAHE on real haze; no combination with subtraction beat the best chain without it.
 - **Chain length (F59, F60).** The damage is invertible in 1 to 2 steps; chains of 4 and 5 steps do not help on synthetic or real pictures. Useful range: 2 to 3 steps for haze, 2 for tank water, 1 to 3 for plastic, none for glass.
 - **Limits and gaps (F66 to F71).** Real pictures ask for per-colour glow, local variation and blur; refining the synthetic haze that way did not improve its ranking of the methods. The true inverse is 13 to 26 dB above the best chains; the gap is estimation (per-pixel transmission, glow), not the number of steps. Chains derived from the inverse beat the earlier search for plastic by up to 8.4 dB (a per-colour stretch and the true blur width). Beyond repair: heavy synthetic haze (6 of 18 pictures), real Dense-Haze (38 pairs: brightness restored, structure only in part), real tank water (nothing repaired).
-- **Full write-up with figures:** `report/final/report.pdf`; equations: `docs/model-equations.md`.
+- **Full write-up with figures:** `report/journey/journey.pdf`; equations: `docs/model-equations.md`.
 
 ## 10. Real plastic photographs (2026-11-21; numbers and caveats in `log.md`, F72 to F78)
 Our own set: 8 outdoor scenes, each shot with no plastic, with transparent plastic over **half** the lens and over the **whole** lens (`data/real/plastic/DIP_Images/`; aligned with SIFT + RANSAC because the phone was hand-held). 23 methods, each applied on the whole picture, tile by tile (2, 4, 8 per side) and on regions.

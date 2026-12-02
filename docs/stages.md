@@ -63,7 +63,7 @@ flowchart TD
 | 2j | Plastic model against the photographs | `validate_plastic_model.py` (`degrade/plastic.py` `coverage`) | Does synthetic plastic look like the real one, and must the model be allowed to cover only part of the picture? (mild preset fits; coverage matters for half: +2.1 dB) |
 | 4n | Real plastic: which method, global or local? | `run_plastic_real.py` | 23 methods x 7 ways on the 16 aligned pairs, with scores that tolerate hand-held misalignment (nothing beats doing nothing on half; mild sharpening helps on whole; local is method-dependent, zero on average) |
 | 5c | Plastic rank agreement and the coverage setting | `check_plastic_coverage.py` | Does synthetic plastic (uniform or half-covered, mild or medium) rank the methods like the photographs? (medium: -0.26, mild: +0.77 to +0.86) |
-| 7b | Report assets | `make_report_figures.py`, `make_report_tables.py`, `make_pipeline_figures.py`, `make_water_figures.py`, `make_data_gallery.py`, `make_theory_figure.py` | Figures and tables for `report/final/report.tex` |
+| 7b | Report assets | `make_report_figures.py`, `make_report_tables.py`, `make_pipeline_figures.py`, `make_water_figures.py`, `make_data_gallery.py`, `make_theory_figure.py` | Figures and tables for `report/journey/journey.tex` |
 
 ### What each stage assumes (the viva questions live here)
 - **Stage 2:** haze `t = exp(−β·d)`, water per-channel `t_c = exp(−β_c·d)` with red absorbed fastest, glass as a low-frequency veil plus droplet or smudge masks, plastic as low transmission plus tint plus blur, stacked as `I2 = J·t1·t2 + A1·t2·(1 − t1) + A2·(1 − t2)`. Depth comes from measured distances, a planar ramp or 2–3 hand-defined layers.

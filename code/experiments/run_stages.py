@@ -29,8 +29,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from experiments import (compare_real_vs_synthetic, run_experiments, run_failure_analysis, run_pipelines, run_severity_sweep,  # noqa: E402
-                         run_local_vs_global, run_stacked, run_sweeps)
+from experiments import (compare_real_vs_synthetic, run_experiments, run_failure_analysis, run_pipelines,  # noqa: E402
+                         run_local_vs_global)
 
 PROJECT = Path(__file__).resolve().parents[2]
 STATUS_FILE = PROJECT / "results" / "checkpoints" / "stages_done.json"
@@ -47,14 +47,8 @@ def stage_real(options):
         run_experiments.run(medium, "real", options["per_level"], options["workers"], options["resume"])
 
 
-def stage_sweeps(options):
-    for medium in MEDIA:
-        run_sweeps.run(medium, "medium", options["sweep_pictures"], 320, options["workers"], options["resume"])
 
 
-def stage_severity(options):
-    for medium in MEDIA:
-        run_severity_sweep.run(medium, options["sweep_pictures"], 320, options["workers"], options["resume"])
 
 
 def stage_pipelines(options):
@@ -70,16 +64,14 @@ def stage_failure(options):
     run_failure_analysis.run(options["workers"], options["resume"])
 
 
-def stage_stacked(options):
-    run_stacked.run(options["workers"], options["resume"])
 
 
 def stage_local(options):
     run_local_vs_global.run(options["workers"], options["resume"])
 
 
-STAGES = {"matched": stage_matched, "real": stage_real, "sweeps": stage_sweeps, "severity": stage_severity, "pipelines": stage_pipelines,
-          "compare": stage_compare, "failure": stage_failure, "stacked": stage_stacked, "local": stage_local}
+STAGES = {"matched": stage_matched, "real": stage_real, "pipelines": stage_pipelines,
+          "compare": stage_compare, "failure": stage_failure, "local": stage_local}
 
 
 def read_status():

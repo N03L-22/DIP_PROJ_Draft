@@ -1,14 +1,14 @@
-"""STAGE 7c - the tables and figures of the SHORT report (report/short/), made from the result CSVs so that no number is typed by hand.
+"""STAGE 7c - the tables and figures of the SHORT report (report/main/), made from the result CSVs so that no number is typed by hand.
 
-The short report is a compressed, plain-language version of report/final/. This script makes what it needs:
-  report/short/tables/overview.tex       best method, DCP and doing nothing for every medium, made-up against real (from the result tables)
-  report/short/tables/top_methods.tex    the five best methods and doing nothing, for every medium, made-up next to real (nine small tables)
-  report/short/tables/                   plus copies of three tables made for the full report (chain length, plastic held-out check, plastic signature)
-  report/short/figures/agreement.png     how well made-up pictures rank the methods like real ones (rank correlation, with intervals)
-  report/short/figures/plastic_photos_small.jpg   two of our plastic scenes: no plastic | half the lens | the whole lens
-  report/short/figures/media_strip.jpg   one clear room and the same room through haze, water, raindrops and plastic (a crop of the data gallery)
-  report/short/figures/plastic_full_example.jpg   our whole-lens plastic photos: shot | best global repair | best local repair | reference (a crop)
-  report/short/figures/                  plus copies of figures already made for the full report (kept here so the folder is self-contained)
+The short report is a compressed, plain-language version of report/journey/. This script makes what it needs:
+  report/main/tables/overview.tex       best method, DCP and doing nothing for every medium, made-up against real (from the result tables)
+  report/main/tables/top_methods.tex    the five best methods and doing nothing, for every medium, made-up next to real (nine small tables)
+  report/main/tables/                   plus copies of three tables made for the full report (chain length, plastic held-out check, plastic signature)
+  report/main/figures/agreement.png     how well made-up pictures rank the methods like real ones (rank correlation, with intervals)
+  report/main/figures/plastic_photos_small.jpg   two of our plastic scenes: no plastic | half the lens | the whole lens
+  report/main/figures/media_strip.jpg   one clear room and the same room through haze, water, raindrops and plastic (a crop of the data gallery)
+  report/main/figures/plastic_full_example.jpg   our whole-lens plastic photos: shot | best global repair | best local repair | reference (a crop)
+  report/main/figures/                  plus copies of figures already made for the full report (kept here so the folder is self-contained)
 Run from the project root, after the experiments and make_report_figures.py:  .venv/bin/python code/experiments/make_short_report_assets.py
 """
 import csv

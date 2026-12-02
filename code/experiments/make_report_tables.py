@@ -1,6 +1,6 @@
 """STAGE 7b - turn the result tables (CSV) into LaTeX tables for the report, so no number is copied by hand.
 
-Every table the report shows is written to report/final/tables/<name>.tex and pulled in with \\input. Re-run this after any
+Every table the report shows is written to report/journey/tables/<name>.tex and pulled in with \\input. Re-run this after any
 experiment is re-run, then recompile the report.
 Run from the project root:  .venv/bin/python code/experiments/make_report_tables.py
 """

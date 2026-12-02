@@ -1,0 +1,977 @@
+# Claude Code session e33a4ce5, started 2026-11-21T15:28:45.432Z
+# Model chat history for the DIP project (CS7.404). User prompts and Claude replies; tool calls and their outputs omitted.
+
+[2026-11-21T15:28:45.432Z] USER:
+'~/Downloads/DIP_Images' delete this folder.
+
+[2026-11-21T15:28:47.046Z] CLAUDE:
+I'll check what's in the folder first, then delete it.
+
+[2026-11-21T15:28:57.004Z] CLAUDE:
+I deleted `~/Downloads/DIP_Images`, and `ls` confirms it's gone. It held 8 JPEGs in `half_transperant/` (`1.jpg`–`8.jpg`, `3.jpg` and `7.jpg` included), and the other two subfolders were empty. The top folder and `half_transperant/` were read-only, so I added write permission before removing it. The folder was removed directly, not sent to the trash, so it can't be restored from there.
+
+[2026-11-21T15:31:15.335Z] USER:
+'~/Downloads/DIP_Images.zip' move this folder to our DIP project folder. contains plastic photos, unzip and move them, contains 3 sets of the different pics. use these and rerun the functions. check if any changes are required and correct and update the report.
+
+[2026-11-21T15:31:17.215Z] CLAUDE:
+I'll start by reading the project-state memories and listing the zip without extracting it.
+
+[2026-11-21T15:31:32.486Z] CLAUDE:
+Now the plastic-specific parts: the data README, the existing `data/real/plastic` folder, the plastic model and config, the stages doc, and what the log says about plastic.
+
+[2026-11-21T15:31:35.795Z] CLAUDE:
+Now I'll look at the photos themselves to see what the three sets show. I'll build a contact sheet (one row per set, 8 scenes across) in the scratchpad.
+
+[2026-11-21T15:32:01.360Z] CLAUDE:
+Next I'll check the alignment between each plastic shot and its `normal` reference (phase-correlation shift, and PSNR before and after alignment), and see how `list_pairs` builds real pairs.
+
+[2026-11-21T15:36:21.984Z] CLAUDE:
+The photos are now at `Projects/DIP-Project/data/real/plastic/DIP_Images/{normal,half_transperant,full_transperant}/1–8`. All 24 files match the zip byte for byte, and I left the names alone. The zip is still in `Downloads`. I haven't re-run anything or edited the report yet. Your project rules say to agree a plan first, because these results change report numbers.
+
+## What the photos are
+Eight outdoor scenes, each shot three ways:
+- **normal:** the clear reference.
+- **half:** plastic over part of the lens.
+- **full:** plastic over the whole lens.
+
+## What I found
+- **The shots are not pixel-aligned.** They were handheld, so raw PSNR against `normal` is only 11–19 dB, mostly camera shift.
+- **Registration works on about half the pairs.** ORB features plus RANSAC (scikit-image, already a dependency, no learning) aligns scenes 4, 5, 6 and 8 well, and the half shot of scene 1. It fails on the foliage-heavy full shots (scenes 1, 2, 3, 7).
+- **Absolute scores will be low.** Even after alignment PSNR tops out around 15–25 dB, from phone auto-exposure and leaves moving in the wind. Method rankings are comparable to our other media, but absolute dB are not.
+- **The plastic model doesn't fit these photos.** `degrade/plastic.py` assumes one global transmission, tint and blur for the whole picture. Your half-covered photos break that, which agrees with your point about local methods.
+
+## Proposed plan
+1. **Register:** a new `code/data_tools/register_plastic.py` writes aligned references and `data/curated/manifest_plastic.csv`. It records the inlier count, overlap and a registered/not flag. Pairs that fail keep reference-free scores only.
+2. **Treat half and full as two separate conditions**, not forced into mild/medium/heavy. In the photos, full is sometimes less damaged than half.
+3. **Run every plastic method, global and local, on both sets.** The local runs use your idea: `restore/local.py` tiles (2×2, 4×4, 8×8) plus a region finder that picks the smeared area from local sharpness. `run_local_vs_global.py` gets plastic as a real-data medium.
+4. **Validate the plastic model against the photos**, as was done for haze and glass. Add plastic to the real-vs-synthetic ranking comparison.
+5. **Fix what the check shows.** The likely fix is a coverage-mask option in `plastic.py`, with the defaults kept so old results reproduce.
+6. **Report:** update `report.tex` and regenerate its tables. The places that say plastic is "unchecked" or has "no real data" (the coverage table, section 3, the limits and the abstract) get rewritten. `docs/results-analysis.md`, `data/README.md`, `log.md` (new findings after F71), `DIP-Project.md` and `stages.md` are updated to match.
+7. **Be honest about size.** There are 8 scenes from one phone, all outdoor, so I'll report bootstrap intervals and say it is a small sample.
+
+**Not included:** new captures, any machine learning, changes to haze, water or glass, and pushing data or code to GitHub or Drive.
+
+One decision changes how much gets re-run and how many report numbers move, so I'm asking for it:
+
+[2026-11-21T15:41:59.629Z] CLAUDE:
+Alignment helps in every pair, by 1.7 to 7.5 dB. I'll check the contact sheet by eye, since a bad alignment shows as double edges in the difference column.
+
+[2026-11-21T15:42:00.348Z] USER:
+[Image: original 1200x2136, displayed at 1124x2000. Multiply coordinates by 1.07 to map to original image.]
+
+[2026-11-21T15:44:09.112Z] CLAUDE:
+One pair takes 48 s and all 16 run in parallel, so the whole stage should take about a minute. I'll run it.
+
+[2026-11-21T15:46:50.090Z] USER:
+[Image: original 1128x2400, displayed at 940x2000. Multiply coordinates by 1.20 to map to original image.]
+
+[2026-11-21T15:50:16.642Z] CLAUDE:
+The PSNR numbers reproduced exactly (deterministic), and the new columns are in. Now the alignment-tolerant view: gain over doing nothing on each score, and where the detail ends up.
+
+[2026-11-21T15:55:34.937Z] CLAUDE:
+The report has about 40 plastic mentions, and several now need correcting. I'll look at its structure and how the tables and figures are generated, so the new section follows the same conventions.
+
+[2026-11-21T15:55:40.056Z] CLAUDE:
+I'll read the specific passages I need to edit: the data section, the real-results section, the "what can we trust" block, the global/local section and the conclusions.
+
+[2026-11-21T15:56:20.973Z] CLAUDE:
+I'll add the plastic tables to the report-table generator, plus a row in the data inventory table. All numbers come from the CSVs, as in the rest of the report.
+
+[2026-11-21T15:56:38.252Z] CLAUDE:
+Now a figure for the report showing the raw photos (no plastic, half, full) for four scenes. I'll add it to the plastic stage script so it regenerates with the results.
+
+[2026-11-21T15:58:14.716Z] CLAUDE:
+Now the main new content: the real-plastic subsection in the real-results section.
+
+[2026-11-21T15:58:57.731Z] CLAUDE:
+Now Test 8 (model check and ranking agreement), placed just before the "So what can we trust?" summary.
+
+[2026-11-21T15:59:14.843Z] CLAUDE:
+The label exists. Now the remaining edits: the global/local section, the derived-chains caveats, and the conclusions and limits.
+
+[2026-11-21T15:59:30.883Z] CLAUDE:
+All edits are in. I'll back up the current PDF, then build the report twice (for cross-references) and check the log for errors and undefined references.
+
+[2026-11-21T15:59:49.223Z] CLAUDE:
+The report grew from 42 to 50 pages. I'll render the new plastic pages and check them visually.
+
+[2026-11-21T15:59:59.402Z] CLAUDE:
+The layout is clean. The photo figure fills a whole page, which is more than needed, so I'll narrow it. Now the next pages.
+
+[2026-11-21T16:01:34.375Z] CLAUDE:
+Now the documentation updates, starting with the log (findings, changes, open items).
+
+[2026-11-21T16:02:12.519Z] CLAUDE:
+Now the other docs: results analysis, model equations, data README, stages, code README and the tracking note.
+
+[2026-11-21T16:02:54.197Z] CLAUDE:
+I'm finishing the documentation (code README commands and the tracking note), then I'll verify everything once more and update memory.
+
+[2026-11-21T16:03:22.510Z] CLAUDE:
+Last, I'll record the new project state in memory so a later session can pick up from here without re-deriving it.
+
+[2026-11-21T16:03:40.569Z] CLAUDE:
+The photos are in the project, everything is re-run, and the report is updated (42 to 49 pages). Nothing is committed or pushed.
+
+## Which works, global or local?
+I ran 23 methods on the 16 aligned pairs, each applied globally, tile by tile, and on regions.
+
+- **Half-covered lens:** nothing beats doing nothing. The best method (CLS on 8×8 tiles) is 0.10 dB below the unprocessed shot.
+- **Fully covered lens:** only mild unsharp masking helps. SSIM improves by 0.068 on all 8 scenes. The PSNR gain (+0.3 dB) is within noise.
+- **Local vs global:** your hypothesis held for some methods only, and on average local changes nothing (+0.06, 0.00, −0.09 dB for 2×2, 4×4 and 8×8 tiles). Tiles rescue methods that pick their strength from whole-picture statistics: CLS +3.9 dB, flat-field +2.5, Wiener +2.2, DCP +1.4. They hurt stretch, equalisation and colour balance by 1 to 2 dB. Even regions found with the help of the reference added nothing.
+
+## Other findings
+- **Real plastic is much milder than our presets.** It matches the mild preset. The medium preset ranks the methods the opposite way (rank correlation −0.26), so the earlier synthetic plastic conclusions don't carry over to real plastic. Those were "stretch wins" and the +8 dB chains. The report now says so.
+- **The old model was wrong for half coverage.** A model with a covered part and an uncovered part fits the half-covered photos 2.1 dB better. I added optional `coverage` and `edge` settings to `plastic.py`, and the default is unchanged.
+- **Nothing earlier moved.** The model tests pass, and the matched plastic stage re-ran with identical scores, so I didn't repeat the other plastic stages.
+
+## What I changed
+- **Photos:** moved to `data/real/plastic/DIP_Images/`; the 24 files match the zip byte for byte.
+- **Alignment:** the shots were hand-held, so I aligned the no-plastic shot onto each plastic shot with SIFT and RANSAC (all 16 pairs).
+- **Scores:** raw PSNR against the hand-held reference punishes sharpening, so I added scores that tolerate misalignment and exposure shifts.
+- **Report and notes:** I updated the abstract, data tables, plastic verdict, conclusions and limits, and added a real-plastic section and a "Test 8". The notes `log.md` (F72–F78), `docs/`, `data/README.md`, `code/README.md` and `DIP-Project.md` are updated too.
+
+## Caveats
+- It's 8 scenes from one phone, outdoors, so the standard errors are as large as the best gains. The large statements are safe (half: nothing helps; tone methods hurt). The ranking among the best few methods is not.
+- The dB values aren't comparable with the haze and glass sets, because exposure differs between shots and leaves moved.
+- I did not recalibrate the plastic presets, as you chose "fix only if clearly wrong". That's the natural next step.
+- `demo/synth.js` doesn't have `coverage` yet.
+- `DIP_Images.zip` is still in Downloads.
+
+The report is at `Projects/DIP-Project/report/final/report.pdf`.
+
+[2026-11-21T16:08:07.592Z] USER:
+is there any pics online with plastic covered lens? half or full or partially covered.
+
+[2026-11-21T16:08:10.570Z] CLAUDE:
+I'll search for this. My earlier check (finding F9 in the log) only found a small diffuser set, so I'll look more widely, including datasets for lens obstruction, cling-film or plastic-wrap cameras and under-display cameras.
+
+[2026-11-21T16:09:39.261Z] CLAUDE:
+I couldn't find a public set of photos shot through a transparent plastic sheet over half or all of the lens, so your 24 photos are still the only ones of that exact kind. There are three real-photo sets that are close but not identical. I haven't opened or downloaded any of the files, so I can't confirm the links still work.
+
+| Set | What's in front of the lens | Real photos with a clean reference? | Access |
+|---|---|---|---|
+| **[Scratched lens protectors](https://arxiv.org/abs/2302.05746)** (Wang et al., 2023) | A plastic phone-lens protector, scratched. | Yes: each scene is shot twice, with a normal protector and then a scratched one. 1,251 sets (970 train, 281 test). | The [GitHub page](https://github.com/wyf0912/flare-removal) links a Google Drive folder and a release zip. Non-commercial use only. |
+| **[SIDL](https://sidl-benchmark.github.io/)** (AAAI 2025) | A PVC film in a 3D-printed holder in front of an iPhone lens, carrying water, fingerprints, dust or scratches. | Yes, a clean shot per scene. 300 scenes, 1,588 pairs, 4032×3024. The project page says both "simulate" and describes a physical capture, so I can't say how much is staged. | The [IEEE DataPort copy](https://ieee-dataport.org/documents/sidl-real-world-dataset-restoring-smartphone-images-dirty-lenses) is 32 GB and needs a subscription. The project page lists Google Drive folders, including smaller patch sets. The terms conflict: CC BY on DataPort, research-only on the project page. |
+| **[Seeing through Unclear Glass](https://arxiv.org/abs/2509.01033)** (2025) | Clear glass with dirt, raindrops or mud, 3–12 cm in front of the lens. | Yes, 2,637 training pairs at 256×256. | The authors only promise a release, and I found no link. |
+
+The degradations differ from yours. These are scratch flare, dirt and fingerprint patterns, while yours is a smooth smear from a clear sheet, so they would be a loose cross-check at best. SIDL is the only one whose damage covers only part of the picture, which is closest to your half-covered case.
+
+Two other things I found don't fit either:
+- **[Under-display-camera (UDC) data](https://yzhouas.github.io/projects/UDC/udc.html)** is a display panel in front of a camera, photographed through a monitor-camera rig. It is not a plastic sheet.
+- **A [Mendeley diffuser set](https://data.mendeley.com/datasets/nm233hnd6y/4)** is grayscale projected patterns seen through diffusers. I had already ruled it out in the project log.
+
+If you want to use any of them, I'd start with the scratched-protector set. I'd ask you first about SIDL because of its 32 GB size, and I'd add a licence line to `data/README.md`.
+
+[2026-11-21T16:21:59.902Z] USER:
+no. ignore. create a fresh folder for report. and in that compress the report. to maybe around less than 10 pages. all the major numbers/facts/findings. simple, intuitive, easy to understand. proper problem, solution, path to solution. synthetic and actual. approximations etc.
+
+[2026-11-21T16:22:30.212Z] CLAUDE:
+I'll build the short report from the full one, copying numbers from it rather than from memory, so I'll read its text first. I'll make a fresh folder `report/short/` next to `report/final/` and leave the full report untouched.
+
+[2026-11-21T16:22:36.109Z] CLAUDE:
+The PDF text extraction mangles tables, so I'll take the numbers from the generated table files and the report's LaTeX source instead.
+
+[2026-11-21T16:23:11.647Z] CLAUDE:
+I have the facts I need. Now I'll choose a few figures from the existing ones, checking their sizes first and then looking at the likely candidates.
+
+[2026-11-21T16:24:07.599Z] CLAUDE:
+Before writing the chart code for the agreement figure, I'll load the dataviz skill, since it applies to any chart.
+
+[2026-11-21T16:24:07.774Z] USER:
+Base directory for this skill: /tmp/claude-1000/bundled-skills/2.1.323/653dd5798028be122a1631ebb51db722/dataviz
+
+# Data Visualization
+
+A chart is **read by people and executed by you**. This skill turns "make it look
+good" into a procedure with checks, so the result is right by construction rather
+than by taste.
+
+**The method here is design-system-agnostic.** Nothing in the procedure, the form
+heuristic, the six checks, or the mark specs is specific to one product. A design
+system supplies a small set of *parameters* (its ramps, a categorical order, a
+diverging pair, a status palette, a texture, its surfaces, its filter components);
+the method consumes them unchanged. A **validated default palette** is the
+reference instance, fully specified in `references/palette.md`. To target your
+brand, read that file's structure and substitute its values - touch nothing else.
+
+> The single most important habit: **the color part is computable, so compute it.**
+> Never eyeball whether a palette is colorblind-safe - run `scripts/validate_palette.js`.
+
+## The procedure - do these in order
+
+Color comes LAST. Most bad charts pick colors first.
+
+1. **Pick the form.** What is the data's job - magnitude, identity, polarity, a
+   single headline, change-over-time? The job picks the chart type, and sometimes
+   the answer is *not a chart* (a stat tile or hero number). -> `references/choosing-a-form.md`
+2. **Assign color by the job it does.** Categorical (identity), sequential
+   (magnitude), diverging (polarity), or status (state) - each has one rule.
+   Assign categorical hues in fixed order, never cycled. -> `references/color-formula.md`
+3. **VALIDATE the palette - run the script, don't reason about Delta E.**
+   `node scripts/validate_palette.js "<hex,hex,...>" --mode light` (relative to
+   this skill's base directory - or load it as `<script type="module">` in the
+   chart's own page, where it reads
+   `data-palette` off `<body>` and logs a `console.table` report). It returns
+   pass/fail on the lightness band, chroma floor, adjacent-pair CVD separation,
+   the normal-vision floor, and contrast. Fix anything that FAILs before continuing. Re-run for
+   `--mode dark` with that mode's surface.
+4. **Apply mark specs & spacers.** Thin marks, 4px rounded data-ends anchored to
+   the baseline, 2px lines, >=8px markers, a 2px surface gap between fills (stacked
+   segments and adjacent bars alike) and a 2px surface ring on overlapping marks,
+   selective direct labels. -> `references/marks-and-anatomy.md`
+5. **Add the hover layer - by default.** An HTML/SVG chart *is* interactive; ship
+   a crosshair+tooltip on line/area and a per-mark hover tooltip on bar/dot/cell.
+   The only form that skips it is a bare stat tile with no plot. Hit targets bigger
+   than the mark; filters in one row above the charts. -> `references/interaction.md`
+6. **Final accessibility pass.** For >= 2 series a legend is always present and <= 4
+   are also direct-labeled (a single series needs no legend box - the title names
+   it), so identity is never color-alone; a table view exists; dark mode is **selected** - its own
+   steps from the same ramps, validated against the dark surface, not an automatic
+   flip; texture is available for the CVD/print/forced-colors case.
+7. **Render it and look at it.** The validator checks color, not layout - open or
+   screenshot the output and eyeball it for label collisions, geometry, and overflow
+   before calling it done.
+
+Then check the result against **`references/anti-patterns.md`** - it is the catalog
+of what goes wrong. If your chart matches an entry, it's wrong.
+
+## Non-negotiables (true in every design system)
+
+- **Assign categorical hues in fixed order, never cycled.** A 9th series is never a
+  generated hue - it folds into "Other," small multiples, or composite encoding.
+- **One axis.** Never a dual-axis chart (two y-scales). Two measures of different
+  scale -> two charts, small multiples, or indexed to a common base. *(This is the
+  #1 chart mistake - see anti-patterns.)*
+- **Color follows the entity, never its rank.** A filter that changes the series
+  count must not repaint the survivors.
+- **Sequential = one hue, light->dark. Diverging = two hues + a neutral gray
+  midpoint.** Never a rainbow; never a hue at the diverging midpoint.
+- **Run the validator before shipping any categorical palette.** CVD Delta E >= 8 is the
+  target (OKLab ×100); 6-8 is a floor that is legal ONLY with secondary encoding. A
+  normal-vision floor below 15 is a hard FAIL - full-color readers can't tell the
+  pair apart; re-step it on the adjacent pairlist (secondary encoding does not excuse
+  this one); under `--pairs all` cut series or facet instead - see check 4. A contrast WARN
+  obligates visible labels or a table view - it is not dismissable.
+- **Thin marks; a legend always present for >= 2 series (none for one), with
+  selective direct labels (never a number on every point); recessive grid/axes.**
+  One exception, legend kept: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
+- **Text wears text tokens, never the series color** - values, labels, and legends
+  stay in primary/secondary/muted ink; a colored mark beside them carries identity.
+- **Status colors are reserved** (good/warning/serious/critical) and never reused
+  for "series 4"; they ship with an icon + label, never color alone.
+
+## Plugging in a design system
+
+The method is invariant; only these parameters change per system. The reference
+instance - every value filled in - is `references/palette.md`.
+
+| Parameter | What the system provides |
+|---|---|
+| **Ramps** | the hue scales (named steps) the palette draws from |
+| **Categorical theme** | the fixed hue order (a named theme); default + alternates |
+| **Sequential hue** | the default single hue for magnitude |
+| **Diverging pair** | two warm/cool poles + a neutral midpoint |
+| **Status palette** | good / warning / serious / critical - steps distinct from categorical |
+| **Texture fill** | one directional hand-drawn fill, used at 45° / 135° |
+| **Surfaces** | light & dark chart-surface colors (the validator needs these) |
+| **Filter controls** | date-range & dimension controls (behavioral spec in `interaction.md`) |
+
+To onboard a new system: fill those rows, feed its ramps to the validator, and let
+it snap each slot to the nearest passing step. Structure and rules stay as written.
+
+## Reference files
+
+| File | What it answers |
+|------|-----------------|
+| `references/choosing-a-form.md` | Which chart type / is it even a chart? |
+| `references/color-formula.md` | The four jobs, the six checks, snap-to-passing |
+| `references/marks-and-anatomy.md` | Mark specs, spacers, labels, figures, hero number |
+| `references/interaction.md` | Tooltips & hover, filters & time ranges |
+| `references/components.md` | The pieces a chart is made of - build each in plain HTML |
+| `references/anti-patterns.md` | **What goes wrong - check every chart against this** |
+| `references/palette.md` | **The reference palette instance** - every parameter, filled in; swap for your brand's |
+| `scripts/validate_palette.js` | Runnable six-checks validator (run it; don't eyeball) |
+
+[2026-11-21T16:24:21.498Z] CLAUDE:
+Now the asset generator for the short report. It builds the overview table and the agreement chart from the CSVs and copies the chosen figures into the new folder.
+
+[2026-11-21T16:25:03.854Z] CLAUDE:
+The overview numbers match the full report. I'll check the agreement chart.
+
+[2026-11-21T16:25:07.304Z] CLAUDE:
+The x-axis label is cut off on the right and the ticks run past +1, which can't happen for a correlation. I'll fix both.
+
+[2026-11-21T16:25:14.090Z] CLAUDE:
+The chart is clean. Now the report itself. I'll check the full report's preamble so the short one matches its look and macros.
+
+[2026-11-21T16:27:36.714Z] CLAUDE:
+Now the "path actually taken" table in Section 2, and the two extra figures in the results section.
+
+[2026-11-21T16:28:10.295Z] CLAUDE:
+No overfull boxes now, and the report is 7 pages. I'll look at the rendered pages.
+
+[2026-11-21T16:29:00.076Z] CLAUDE:
+The diagram reads clearly now. I'll check the remaining pages.
+
+[2026-11-21T16:29:12.714Z] CLAUDE:
+The pages look good overall. Two fixes: the tags in the first column of Table 2 hyphenate badly, and the real-haze strip is too small beside the plastic photos, so I'll give it its own figure.
+
+[2026-11-21T16:29:29.748Z] USER:
+[Image: original 2648x936, displayed at 2000x707. Multiply coordinates by 1.32 to map to original image.]
+
+[2026-11-21T16:29:33.171Z] CLAUDE:
+The layout is good at 8 pages. I'll clean up the build files, then record the short report in the project notes.
+
+[2026-11-21T16:29:48.181Z] CLAUDE:
+The short report is an 8-page PDF in a new folder, `Projects/DIP-Project/report/short/`. I built it once and viewed the rendered pages; the full 49-page report in `report/final/` is untouched. The folder is self-contained: it holds the PDF and its LaTeX source, plus its own figures and tables.
+
+**What's in it, in order**
+- **Page 1:** a summary box with the answer and the key numbers.
+- **Problem:** one equation, `I = tJ + A(1−t)`, explained in plain words, and what each medium (haze, water, glass, plastic) does to it.
+- **Path to the solution:**
+  - A flow diagram of the method.
+  - The toolbox and the scores, including what PSNR means.
+  - A table of the seven rounds, each with what we tried, what we saw and what we changed.
+  - A "what did not work" line.
+- **Pictures:** synthetic and real data side by side, with sizes and sources.
+- **Approximations:** each one with its measured cost, including the PSNR reference problem and the small samples.
+- **Results:** one table of best method, DCP and doing nothing per medium, synthetic vs real, plus real-photo figures.
+- **Synthetic vs real agreement:** a chart of how well made-up pictures rank the methods like real ones.
+- **Looking inside:** order of steps, chain length, why DCP fails, the ceiling on what's achievable, and local vs global per medium.
+- **Last page:** what to do for each medium, the limits and next steps.
+
+**Numbers:** the main results table and the agreement chart are generated from the result tables by a new script, `code/experiments/make_short_report_assets.py`, so they match the full report. The rest of the figures are copied from the full report. The numbers in the text come from the full report; I cross-checked them against it, but typed them by hand.
+
+I also added a log entry, a line in `DIP-Project.md` and the new script to `code/README.md`. Nothing is committed or pushed.
+
+[2026-11-21T16:36:53.437Z] USER:
+redo. remove the [Image #1] box. reduce the margin to half current. use important images with good results. lots of white space between content, check and optimize for those. add a pipeline diagram also for the medias.
+
+[2026-11-21T16:36:53.437Z] USER:
+[Image: source: /tmp/claude-1000/-home-noel-Desktop-Obsidian-MTech-CSE-SEM3-Subjects-DIP/e33a4ce5-1d57-4034-a815-d4f85e1b63d7/images/1.png]
+
+[2026-11-21T16:37:13.267Z] CLAUDE:
+You want a redo with: the answer box removed, margins halved (1.8 cm to 0.9 cm), the best "good result" images, the white gaps between content eliminated, and a pipeline diagram per medium. I'll start by reading how the full report describes each medium's pipeline and by looking at the candidate result images.
+
+[2026-11-21T16:37:19.284Z] CLAUDE:
+Now I'll look at the candidate result images to pick the ones that show clearly good results.
+
+[2026-11-21T16:39:05.203Z] CLAUDE:
+Now the redone report source: no answer box, 0.9 cm margins, a pipeline diagram for each medium, a grid of the best-result images, and floats and long tables that can flow without leaving gaps.
+
+[2026-11-21T16:41:11.713Z] CLAUDE:
+Now I'll build it and measure the white space programmatically on every page, looking for blank bands inside the text area and a short last block, rather than judging by eye.
+
+[2026-11-21T16:41:23.823Z] CLAUDE:
+It builds to 6 pages, but with two real gaps (5.8 cm on page 2, 4.0 cm on page 6) and an "overfull vbox" warning meaning something is too tall for its page. I'll look at the pages.
+
+[2026-11-21T16:41:48.553Z] USER:
+use upto 10 pages.
+
+[2026-11-21T16:47:01.060Z] CLAUDE:
+The pipeline diagram is now readable at full size. One last tweak to use the remaining gap at the bottom of page 5: a slightly smaller bar chart with a shorter caption so it fits there.
+
+[2026-11-21T16:47:22.861Z] CLAUDE:
+That made it worse, so I'll go back to the previous arrangement and try one more variant: grid, then chart, then a slightly smaller haze strip.
+
+[2026-11-21T16:47:34.814Z] CLAUDE:
+Page 5 is now full. The only remaining gap is 3.5 cm at the bottom of page 6, because the local-vs-global table doesn't fit there. I'll make it a splittable long table so it flows onto the next page.
+
+[2026-11-21T16:48:01.410Z] USER:
+identify content to be used. have atleast 9 pages.
+
+[2026-11-21T16:48:51.987Z] CLAUDE:
+Let me look at the strongest candidates for "good results" and the limits discussion before deciding.
+
+[2026-11-21T16:49:59.742Z] CLAUDE:
+One fix: where doing nothing is the best (raindrops, half-lens plastic), "none" should appear in its true rank, not at the bottom, so the tables show that nothing beats it.
+
+[2026-11-21T16:50:31.901Z] CLAUDE:
+Now the report text: the new content goes in as three insertions (haze pipelines, real-result figures with the top-method tables, and the plastic section) plus additions to "Looking inside".
+
+[2026-11-21T16:51:09.694Z] CLAUDE:
+It's 10 pages with all the new content in. There's one real gap (7.4 cm at the bottom of page 6) to fix. I'll look at pages 4–10.
+
+[2026-11-21T16:51:26.517Z] CLAUDE:
+The new content works, but the made-up haze strip ended up after my insertion and left a 7.4 cm gap on page 6. I'll move it back in front of the new subsection.
+
+[2026-11-21T16:51:56.103Z] CLAUDE:
+Only a three-line closing paragraph spills onto a tenth page. I'll tighten slightly so it fits on page 9, which gives a clean 9 pages with no near-empty page at the end.
+
+[2026-11-21T16:54:21.203Z] CLAUDE:
+I have what I need for the audit. Before writing, two quick facts to check so the report doesn't claim anything untrue: what's in `slides/`, and what the repository currently holds.
+
+[2026-11-21T16:55:07.156Z] CLAUDE:
+The last replacement didn't match the exact text, and nothing was written, so I'll rerun the whole edit with that anchor corrected.
+
+[2026-11-21T16:55:47.039Z] CLAUDE:
+Now the deliverables table, the reproducibility and licence block, and the reference list, replacing the old closing pointer paragraph.
+
+[2026-11-21T16:56:10.594Z] USER:
+[Request interrupted by user]
+
+[2026-11-21T16:56:32.854Z] USER:
+no need of data license, library use/
+
+[2026-11-21T16:58:07.237Z] CLAUDE:
+The report is 10 pages and every page is full, with no gap over 1.8 cm. I'll do a final visual pass over all pages.
+
+[2026-11-21T16:58:13.933Z] USER:
+[Image: original 2052x725, displayed at 2000x707. Multiply coordinates by 1.03 to map to original image.]
+
+[2026-11-21T16:58:52.876Z] CLAUDE:
+The redone short report is **10 pages**: `Projects/DIP-Project/report/short/report_short.pdf`, with its `.tex` source and its own `figures/` and `tables/`. I built it and viewed every page; no page has a blank gap over 1.8 cm.
+
+## Your changes
+- The answer box is gone. A normal abstract replaces it.
+- Margins are 0.9 cm (half of 1.8 cm).
+- Each medium now has its own pipeline diagram: haze with CLAHE, water, glass, and plastic (whole lens, half lens, and the made-up-only chain). Two more haze pipelines (fusion and subtraction) follow.
+- Good-result images:
+  - real haze step by step and four-dataset repairs;
+  - the haze chain, 13.1 to 15.8 dB;
+  - water colour correction, and where it fails (milky tank);
+  - whole-lens plastic sharpening;
+  - best chain against the mathematical limit.
+- The first draft stacked every figure in order and left gaps. Late figures now place themselves where they fit.
+- A short last-minute note: I dropped the bar chart and the made-up haze strip to stay within 10 pages.
+- Per your last message, there is no data-licence or library-use statement.
+
+## Submission audit
+I added the gaps I found:
+- abstract
+- background with 23 references and in-text citations
+- standard terms (material haze, turbidity)
+- a table of the proposal's deliverables D1–D10 with status
+- reproducibility details: versions, run time, tests, held-out protocol, repository
+- coverage gaps and datasets that could fill them
+- findings that hadn't been carried over: the first run on 36 pictures, post-processing helping or hurting by up to 3.8 dB, the ink what-if, and reference-free scores disagreeing
+
+## Things to check yourself
+- **Slides:** the `slides/` folder in the project is empty. The deliverables table says "slides are not in the project folder"; correct or remove that line.
+- **Work split:** the proposal names roles A (data), B (restoration) and C (synthesis), but nobody is assigned in writing. I added no contributions statement.
+- **AI-use declaration:** I couldn't find whether the course requires one.
+- **Repository:** it holds none of today's plastic work or the short report, and nothing is committed or pushed.
+- **References:** I wrote them from memory, so verify the details before submitting.
+
+[2026-11-21T17:00:58.578Z] USER:
+[Image #2] these seem to be lot of steps? can we have like atmost 3 or 4 steps per channel? check and calculate.
+
+[2026-11-21T17:00:58.578Z] USER:
+[Image: source: /tmp/claude-1000/-home-noel-Desktop-Obsidian-MTech-CSE-SEM3-Subjects-DIP/e33a4ce5-1d57-4034-a815-d4f85e1b63d7/images/2.png]
+
+[2026-11-21T17:01:44.472Z] CLAUDE:
+You're right that the diagram looks busy. The haze row draws the internals of one method (DCP: dark channel, glow, transmission, guided filter, invert) as five separate boxes. By the project's own definition a "step" is one method, so real haze is DCP then CLAHE, which is 2 steps. I'll check the data first: how many steps each medium really needs, and what each step adds, calculated on the actual pictures.
+
+[2026-11-21T17:02:42.947Z] CLAUDE:
+That's the same trap the project log warns about: the same scene id appears at three severities, so job keys collided. I'll include the level in the key.
+
+[2026-11-21T17:05:06.991Z] CLAUDE:
+One picture produced NaN values in an intermediate step (the other 486 pictures finished and are saved). I'll sanitise each step's output the way `restore/local.py` already does, and resume.
+
+[2026-11-21T17:05:18.823Z] CLAUDE:
+The same error persists, so it isn't a NaN in my intermediate steps. I'll reproduce that one picture directly and see which step fails.
+
+[2026-11-21T17:09:52.954Z] USER:
+need not be such that we perform existing combination of operations, we can create our own based on our approximations, synthetics and such.
+
+[2026-11-21T17:12:43.284Z] CLAUDE:
+The note is just my own edit. While the analysis finishes, I'll check on it.
+
+[2026-11-21T17:13:29.101Z] CLAUDE:
+The pipeline analysis is still running. When it finishes I'll run the evaluation of the new operations and then read both sets of results together.
+
+[2026-11-21T17:14:44.606Z] USER:
+continue, check our conversation history, check if we have checked all of them optimally.
+
+[2026-11-21T17:15:16.738Z] CLAUDE:
+The pipeline analysis is done. The "RUNNING" is only my waiter matching its own pattern, so I'll stop it and run the evaluation of the new operations.
+
+[2026-11-21T17:15:22.529Z] CLAUDE:
+My `pkill` pattern matched its own shell, so that command killed itself. The waiter is gone either way; I'll rerun without it.
+
+[2026-11-21T17:15:39.373Z] CLAUDE:
+The new adaptive sharpening is the first operation to beat doing nothing on the half-covered photos. Before claiming that, I need its error bars and how many of the 8 scenes it improves.
+
+[2026-11-21T17:16:11.152Z] CLAUDE:
+I have both sets of results. Before writing anything, here's the check of the conversation history you asked for: every request so far, and whether it's been done properly.
+
+| Your request | Status |
+|---|---|
+| Delete `DIP_Images`; move and unzip the zip; rerun; fix and update the report | Done |
+| Local vs global for half-covered photos; "try both" | Done (method-dependent, about zero on average) |
+| Short report: fresh folder, 9–10 pages, no box, half margins, good images, no gaps, pipeline per medium, submission audit, no licence or library notes | Done |
+| **Pipelines with at most 3–4 steps, checked and calculated** | Calculated, **but the report still shows the old 8-box haze row**. Not done yet |
+| **Own pipelines from our approximations** | Calculated, **not yet in the report** |
+| **Improved or new individual operations** | Built and tested, **not yet in the report** |
+
+The calculations also turned up four corrections the report needs:
+
+1. **Our adaptive sharpening is the first operation that beats doing nothing on half-covered plastic:** +0.25 ± 0.18 dB, better on 6 of 8 scenes; SSIM +0.030 ± 0.011 (6 of 8); exposure-corrected PSNR better on 7 of 8. It is confirmed on made-up half-covered plastic (+0.25 dB, 12 of 12). The report currently says "nothing beats doing nothing" there.
+2. **On made-up plastic, our 2-step pipeline from the model (fitted Wiener, then per-colour stretch) scores 22.39 dB,** against 19.89 for the best existing single step. The searched chain Richardson–Lucy > unsharp > DCP, quoted from 6 held-out pictures, actually **loses** over all 36 (15.12 against 15.76).
+3. **Two of my designs failed, and the report will say so:** a fixed calibrated glow makes DCP worse on real haze (−0.94 dB, because real glows vary), and the milky-glow DCP is far worse on the tank (−7.3 dB).
+4. **Step counts:** real haze needs 3 steps (15.15 dB; no 4th step helps), made-up water 2, tank water 1, raindrops 0, plastic 1 to 2.
+
+Now I'll put this into the report, starting with a generated file of the figure's numbers so every value in the new diagram comes from the result tables.
+
+[2026-11-21T17:17:21.573Z] CLAUDE:
+Now the statements elsewhere that the new operation makes out of date. I'll print each one in full, then correct it.
+
+[2026-11-21T17:18:07.789Z] CLAUDE:
+10 pages, no gaps over 2.2 cm. I'll look at the new pipeline figure and the designed-operations table as rendered.
+
+[2026-11-21T17:18:19.622Z] CLAUDE:
+The figure reads well. One fix: the "[SYNTHETIC]" tag is clipped in two row labels, so I'll use plain "made-up" and "real" there.
+
+[2026-11-21T17:18:35.937Z] CLAUDE:
+The figure and table render cleanly, at 10 pages. Last, I'll record the new findings and scripts in the project notes and memory.
+
+[2026-11-21T17:19:04.970Z] CLAUDE:
+I went back through every request in this conversation. The three latest (shorter pipelines, our own pipelines, our own operations) had been calculated but weren't yet in the report; they are now. The short report (`report/short/report_short.pdf`) is still 10 pages with no gap over about 2 cm.
+
+## Steps per medium, calculated on all pictures
+I counted each method as one step, so guided DCP is one step even though it does several things inside. Scores are average PSNR after each step:
+
+| Medium | Steps | Score after each step |
+|---|---|---|
+| Real haze (185 pairs) | **3** | 12.00 → DCP 13.75 → gray-world 14.27 → CLAHE **15.15** dB. None of 7 possible 4th steps helps. |
+| Made-up water | **2** | 14.08 → red compensation 15.21 → von Kries **16.82** dB. A 3rd step adds only 0.10. |
+| Real tank water | **1** | red compensation +0.10 dB, then stop. The next step loses 2.3 dB. |
+| Real raindrops | **0** | Every step loses 1.3 to 3.5 dB. |
+| Plastic | **1–2** | See the operations below. |
+
+The pipeline figure now shows at most 3 steps per medium, with the score after each step. The extra haze figure, which had 5–6 boxes per row, is gone; fusion (14.76 dB) is mentioned in the caption instead.
+
+## Operations we designed from our findings
+These are in `restore/derived.py`. Each one uses a constant we measured earlier, none is tuned on the test pictures, and the report shows all of them, including the failures:
+- **Adaptive sharpening (works).** It boosts detail at each place only as much as was lost. It is the **first operation to beat doing nothing on half-covered plastic**: +0.25 ± 0.18 dB, better on 6 of 8 scenes, SSIM +0.030. Made-up half-covered plastic confirms it (+0.25 dB on 12 of 12). One caveat for the viva: I designed it after seeing the trade-off on these same photos. Its settings were fixed beforehand, and other settings give similar results.
+- **Wiener with the fitted blur, then a per-colour stretch (works on made-up plastic).** It scores 22.39 dB, against 19.89 for the best existing step. On the real photos it over-sharpens.
+- **Deblur only the smeared part.** Safe, but the gain is small (+0.02 to +0.22 dB).
+- **DCP with a fixed glow, and DCP with the milky glow colour (both fail on real data).** They score −0.94 dB on real haze and −7.3 dB on tank water.
+
+## Corrections this turned up
+- **A searched chain doesn't hold up.** The 3-step chain the earlier search found for made-up plastic (Richardson–Lucy, unsharp, DCP) was checked on only 6 pictures. Over all 36 it scores 15.12 dB, below doing nothing (15.76).
+- **A bug in the project's CLAHE is fixed.** It crashed on pure-white pixels. No earlier result changes, and the restoration tests now pass 82 of 82.
+- **"Nothing beats doing nothing on half-covered plastic" is updated** in the abstract, the results, the plastic section and the conclusions.
+
+## Still not done
+- The **full 49-page report** doesn't include these new findings yet.
+- Nothing is committed or pushed.
+- The three earlier open items still apply: the empty `slides/` folder, the missing contributions statement, and checking the references.
+
+[2026-11-21T17:19:45.186Z] USER:
+update the full 49 paged one also. and how are the results with the reduced stage count?
+
+[2026-11-21T17:19:49.039Z] CLAUDE:
+I'll find the statements in the full report that the new findings change.
+
+[2026-11-21T17:20:04.328Z] CLAUDE:
+I'll make the asset script also write the numbers file into the full report's tables folder, so both reports read the same generated numbers.
+
+[2026-11-21T17:20:09.854Z] CLAUDE:
+Now the full-report edits: a new section with the step-count figure and the designed-operations table, plus corrections to the four out-of-date statements.
+
+[2026-11-21T17:20:43.478Z] CLAUDE:
+The full report builds cleanly at 51 pages (49 plus the new section), with no undefined references. I'll check the new section as rendered.
+
+[2026-11-21T17:21:08.300Z] CLAUDE:
+I've updated the full report, and the shorter pipelines lose nothing: every medium scores as well as or better than with longer chains.
+
+## Full report
+`report/final/report.pdf` is now 51 pages; I built it and checked the new pages.
+- **New Section 11, "Fewer steps, and operations of our own":** the 3-step pipeline figure with the score after every step, the step-count calculation, and the table of the five designed operations, including the ones that failed.
+- **Abstract, results and conclusions:** the half-covered-plastic statements now say "none of 23 existing methods helps, but our adaptive sharpening does (+0.25 dB, 6 of 8 scenes)". The conclusions also gain an item on step counts and the designed operations.
+- **Plastic chain correction:** the earlier best chain for made-up plastic (Richardson–Lucy, unsharp, DCP) scores 15.12 dB over all 36 pictures, below doing nothing (15.76). The 2-step pipeline derived from the model reaches 22.39 dB.
+- **Trade-off paragraph:** it no longer says "we did not build one"; it describes the adaptive sharpening.
+
+Both reports read the step-by-step numbers from the same generated file, so they can't drift apart.
+
+## Results with the reduced step count
+Average PSNR, higher is better. "Doing nothing" is the score of the untouched picture:
+
+| Medium | Doing nothing | Reduced pipeline (steps) | Longer chains (4–5 steps) |
+|---|---|---|---|
+| Real haze | 12.00 | **15.15** (3) | 4th step: none of 7 helps (best −0.01 dB). Earlier held-out test: 4 steps −0.4, 5 steps −0.3 to −0.7 |
+| Made-up water | 14.08 | **16.82** (2) | 3rd step adds only +0.10; earlier test: a 4th step −0.9 |
+| Real tank water | 18.72 | **18.82** (1) | A 2nd step already loses 2.3 dB; 3 or more steps are below doing nothing |
+| Real raindrops | 24.02 | **do nothing** (0) | Every added step loses 1.3–3.5 dB |
+| Real plastic, half lens | 20.20 | **20.45** (1, ours) | A 2nd step loses 1.1 dB or more |
+| Real plastic, whole lens | 18.28 | **18.58** (1) | A 2nd step loses 0.9 dB or more |
+| Made-up plastic | 15.76 | **22.39** (2, ours) | The old 3-step chain: 15.12 |
+
+The reason is that the damage is a blur followed by a per-colour brightness map, so one or two well-chosen steps can undo it. Each extra step adds its own estimation error.
+
+The reduced real-haze pipeline also scores higher than the one the old diagram showed. That one was DCP then CLAHE, 2 methods despite its 8 boxes, at 14.61 dB; adding gray-world in the middle gives 15.15.
+
+Nothing is committed or pushed yet.
+
+[2026-11-21T17:23:08.535Z] USER:
+is this pipeline our novelty or a standard>]
+
+[2026-11-21T17:23:11.264Z] USER:
+[Request interrupted by user]
+
+[2026-11-21T17:23:14.384Z] USER:
+is this pipeline our novelty or a standard?
+
+[2026-11-21T17:23:41.070Z] CLAUDE:
+Mostly standard. What's ours is the evaluation and how the pipeline was chosen, not the building blocks. I haven't run a literature search, so treat the "similar ideas exist" points below as from memory.
+
+| Part | Standard or ours? |
+|---|---|
+| Guided DCP (He, Sun & Tang; guided filter) | Standard |
+| Gray-world white balance, CLAHE | Standard, textbook |
+| **DCP followed by a contrast step (CLAHE)** | Common in the dehazing literature as post-processing; not new |
+| DCP → gray-world → CLAHE as one 3-step chain | Probably not published under that name, but it is an obvious combination of standard steps. I wouldn't call it a novelty. |
+| Red compensation → von Kries (water) | Standard pieces; similar chains exist in underwater enhancement work |
+| Fitted-blur Wiener → per-colour stretch (plastic) | Standard pieces. Ours is the derivation from our plastic model and the blur width fitted on our own photos. |
+| Adaptive sharpening | Our design, but close relatives exist (adaptive unsharp masking; detail-dependent local gain). The specific rule (gain = detail of the picture's crisp part ÷ local detail) is ours as far as I know; I haven't verified that it's unpublished. |
+
+**What you can fairly claim as the project's contribution:**
+- the same ~40 classical methods compared on four media, made-up and real, with held-out checks;
+- the finding that made-up pictures can mislead: the medium plastic preset ranks methods in the opposite order to real plastic (−0.26), and the earlier searched plastic chain collapses on all 36 pictures;
+- the step count calculated per medium: 3 for haze, 2 for water, 1 for tank and plastic, 0 for raindrops, with no 4th step helping;
+- a new real plastic dataset (half and whole lens), and the partial-coverage model fitted to it;
+- the adaptive sharpening, as a variant built from that finding, which is the first operation to beat doing nothing on half-covered plastic.
+
+**One thing to fix in the wording:** both reports label the operations "ours" and "designed by us". For a submission, "our variant, derived from our findings" is safer, plus a citation to adaptive unsharp masking for the sharpening. Want me to make that change in both reports and add the citation?
+
+[2026-11-21T17:34:53.038Z] USER:
+do a literary survey and check if our pipelines per media is same?
+
+[2026-11-21T17:35:07.940Z] CLAUDE:
+I'll search the literature for each pipeline in parallel.
+
+[2026-11-21T17:35:36.510Z] CLAUDE:
+None of our pipelines is new as a combination. Each matches or closely resembles published work. What isn't covered by anything I found is applying these to a plastic sheet over the lens, plus our real plastic photos and the step-count measurements. Caveat: this was a quick survey from search summaries, not full papers.
+
+| Medium | Our pipeline | What the literature has | Novel? |
+|---|---|---|---|
+| **Haze** | guided DCP → gray-world → CLAHE | Using CLAHE after DCP is common ([modified DCP with CLAHE on the V channel](https://rd.springer.com/content/pdf/10.1007%2F978-3-030-04585-2_19.pdf)). Hybrids of white balance, DCP and CLAHE also exist: [Narla et al. 2025](https://www.tj.kyushu-u.ac.jp/evergreen/contents/EG2025-12_03_content/pdf/p1654-1663.pdf) uses white balance → CLAHE → DCP, and [a 2025 Springer paper](https://link.springer.com/article/10.1007/s44163-025-00798-5) uses colour balancing with CLAHE and a guided filter on O-HAZE. | **No.** Same ingredients; our order differs slightly. |
+| **Water** | red-channel compensation → von Kries white balance | This is the colour-correction front end of Ancuti et al., [*Color Balance and Fusion for Underwater Image Enhancement*](https://research.dial.uclouvain.be/handle/2078.5/253495) (IEEE TIP 2018). They then add a fusion step. | **No.** Theirs, minus the fusion. |
+| **Plastic, made-up** | Wiener → per-colour stretch | Both are textbook steps, and a contrast stretch after Wiener appears in [course material](https://user.engineering.uiowa.edu/~dip/lecture/PreProcessing4.html). I found no work aimed at plastic over a lens. | Method **no**; setting **likely yes**. |
+| **Plastic, half lens** | adaptive sharpening (gain = crisp-part detail ÷ local detail) | Very close relatives exist: blurriness-guided unsharp masking ([Ye & Ma](https://dr.ntu.edu.sg/server/api/core/bitstreams/e711ffbb-a4de-4e2b-8362-db76f667feeb/content)), which estimates blur per pixel and scales the detail layer, and [defocus-guided adaptive unsharp masking](https://arxiv.org/pdf/2107.14443). The classic [Polesel et al. 2000](https://collections.lib.utah.edu/dl_files/d1/f4/d1f47adf10dd187a4a157caaa87979e341bad43a.pdf) varies the gain with local detail too, but sharpens detailed areas rather than smeared ones. | **Concept no.** Our gain rule is a variant, maybe untested, but too close to claim. |
+| **Glass, raindrops** | do nothing | – | – |
+
+What you can defensibly call the project's own:
+1. **Real plastic data:** the photos of a sheet over half and over the whole lens, and the measured finding that a covered/uncovered model fits half-covered photos 2.1 dB better.
+2. **Systematic measurement:** about 40 classical methods on four media, made-up and real. For each medium we calculated how many steps are worth taking (haze 3, water 2, tank 1, raindrops 0), and on real haze no 4th step helped.
+3. **Made-up versus real evidence:** the presets that mislead (medium plastic ranks methods in the opposite order), and a searched chain that collapses when checked on all the pictures.
+4. **First positive result on half-covered plastic:** blur-adaptive sharpening applied to a lens partly covered by plastic. Frame it as an adaptation of blurriness-guided unsharp masking, not a new algorithm.
+
+**Report changes this calls for:** cite Ancuti et al. 2018 for the water pipeline and a DCP-plus-CLAHE paper for haze. Relabel adaptive sharpening as "our variant of blurriness-guided unsharp masking", citing Ye & Ma and Polesel et al. And change "operations we designed" to "operations we derived or adapted from our findings". Shall I apply this to both reports? Before submitting, also check the full Ye & Ma paper (its venue and gain rule) so the difference you state is accurate.
+
+[2026-11-21T17:41:40.871Z] USER:
+check and identify, compute the differences between existing and ours.
+
+[2026-11-21T17:42:19.530Z] CLAUDE:
+I'll compute the differences on our data. Where a published method isn't in the project, I'll re-implement it from its published description and label it as a re-implementation, not the authors' code. First, what the project already has.
+
+[2026-11-21T17:42:58.977Z] CLAUDE:
+Now both analyses, one after the other, within the 16-worker limit.
+
+[2026-11-21T17:43:06.435Z] CLAUDE:
+Both analyses are running in the background (about 5 minutes). I'll compare ours against the published versions when they finish.
+
+[2026-11-21T17:46:54.969Z] USER:
+<task-notification>
+<task-id>bciexswnf</task-id>
+<tool-use-id>toolu_0148p5vck9mVEgR16TvXKgf7</tool-use-id>
+<output-file>/tmp/claude-1000/-home-noel-Desktop-Obsidian-MTech-CSE-SEM3-Subjects-DIP/e33a4ce5-1d57-4034-a815-d4f85e1b63d7/tasks/bciexswnf.output</output-file>
+<status>completed</status>
+<summary>Background command "Run the step analysis and the operation evaluation with the literature methods" completed (exit code 0)</summary>
+</task-notification>
+
+[2026-11-21T17:47:06.920Z] CLAUDE:
+I'll also compute the paired difference, ours minus each published version, on the same pictures, so the gaps come with error bars.
+
+[2026-11-21T17:47:35.897Z] CLAUDE:
+Ours comes out ahead on half-covered plastic, real haze and made-up water, but not on whole-lens plastic or the real milky tank. I measured it on our own pictures, with the published methods rebuilt from their papers' descriptions (simplified, not the authors' code; in `code/restore/literature.py`). Each figure is ours minus theirs on the same pictures, ± standard error.
+
+## Haze: real photos, 185 pairs
+| Compared with | Their order | Ours ahead by |
+|---|---|---|
+| Common DCP then CLAHE | DCP → CLAHE | **+0.54 ± 0.05 dB** (better on 155/185) |
+| Narla et al. 2025 | gray-world → CLAHE → DCP | **+0.34 ± 0.13** (103/185) |
+| White balance first | gray-world → DCP → CLAHE | +0.18 ± 0.04 (125/185) |
+| White balance last | DCP → CLAHE → gray-world | +0.17 ± 0.02 (136/185) |
+
+The steps are standard; what's ours is the order: remove the haze, then white-balance, then local contrast. It wins consistently but by a small margin. On made-up haze all the orders are within 0.2 dB of each other, except Narla's, which loses 0.9 dB.
+
+## Water
+| Pictures | vs Ancuti 2018 front end (red compensation → gray-world) | vs full Ancuti 2018 (with fusion) |
+|---|---|---|
+| Made-up open sea | **+0.80 ± 0.09** (33/36) | **+2.77** (36/36) |
+| Real milky tank | −0.82 (theirs better) | +0.11 |
+
+The only difference from Ancuti's front end is the white balance: ours uses von Kries, theirs gray-world. That helps where there is a colour cast and hurts on milky water. On the real tank every colour pipeline loses to doing nothing. Red compensation alone (+0.10 dB) is the best there, and it beats full Ancuti 2018 by 2.41 dB.
+
+## Sharpening on plastic: our adaptive sharpening vs the published ideas
+| Pictures | vs blur-guided sharpening (Ye & Ma idea) | vs Polesel-style adaptive sharpening | vs plain unsharp |
+|---|---|---|---|
+| Real, half lens | **+0.21 ± 0.11** (6/8) | **+1.77** (7/8) | **+1.14** (7/8) |
+| Made-up, half covered | **+0.14 ± 0.03** (10/12) | **+0.76** (12/12) | **+0.35** (11/12) |
+| Real, whole lens | −0.16 ± 0.13 (3/8) | +0.13 | −0.15 |
+| Made-up, whole picture | −0.24 (0/12) | −0.23 | −0.46 |
+
+How they differ: blur-guided sharpening sets its gain from a fixed function of estimated blur. Ours sets the gain from the picture's own crisp part, so places that kept their detail get no boost. That is why ours wins only when part of the picture is untouched (half lens). With the whole lens covered there is no crisp part to anchor on, and blur-guided or plain unsharp masking does better.
+
+## What this means for the report
+- **Haze:** a published combination in a better order, with a measured gain of +0.2 to +0.5 dB. Not new.
+- **Water:** Ancuti's colour-correction front end with a different white balance; better on colour casts, worse on milky water. Not new.
+- **Plastic:** the adaptive sharpening is a variant of blur-guided sharpening. Its advantage is specific to a partly covered lens (+0.21 dB over blur-guided on real photos; 6 of 8 scenes, close to the noise). That is a modest, defensible contribution, and the report should say exactly that.
+- **Whole lens:** use blur-guided sharpening or plain unsharp masking, not ours.
+
+This is recorded as finding F82 in `log.md`. Neither report includes this comparison yet. I can add a "comparison with published methods" table to both and fix the wording I suggested earlier ("adapted from", with citations) — shall I? Nothing is committed or pushed.
+
+[2026-11-21T17:50:08.211Z] USER:
+check if theoretically if we can do better functions/inverses, try those and check if we can get better resulrs
+
+[2026-11-21T17:50:36.453Z] CLAUDE:
+The theory says where the gap comes from, so I'll target those terms. Each damage model is a blur plus a per-colour affine map, inverted with estimated parameters. The losses we measured come from four places:
+
+1. **Haze glow estimate:** DCP takes the glow from one pixel, and an error ΔA becomes ΔA/t. Better: estimate the glow per colour from the mean of the haziest pixels.
+2. **Haze inversion:** the hard floor max(t, 0.1) amplifies noise up to 10× where t is small. Better: a regularised (Tikhonov) inverse, J − A = t(I − A)/(t² + ε), which is the least-squares-optimal division under noise.
+3. **Half-covered plastic:** the model is mask × (t·tint·blur(J) + veil) + (1 − mask) × J. Adaptive sharpening undoes only the blur, not the veil and tint in the covered part. Better: also undo that per-colour map by matching the covered part's mean and spread per colour to the uncovered part.
+4. **Whole-lens plastic:** the Wiener filter over-sharpened. Better: a regularised Wiener (higher noise-to-signal) at the blur width fitted on the whole-lens photos (0.0049).
+
+I'll implement these and test them against the current pipelines.
+
+[2026-11-21T17:51:05.725Z] CLAUDE:
+Both analyses are running in the background with the four better inverses (about 5 minutes). I'll compare them against the current pipelines when they finish.
+
+[2026-11-21T17:55:14.115Z] USER:
+<task-notification>
+<task-id>bj6fkyg52</task-id>
+<tool-use-id>toolu_01SY4jeY7GZpuqX7i2qHfzfv</tool-use-id>
+<output-file>/tmp/claude-1000/-home-noel-Desktop-Obsidian-MTech-CSE-SEM3-Subjects-DIP/e33a4ce5-1d57-4034-a815-d4f85e1b63d7/tasks/bj6fkyg52.output</output-file>
+<status>completed</status>
+<summary>Background command "Run both analyses with the better inverses" completed (exit code 0)</summary>
+</task-notification>
+
+[2026-11-21T17:55:53.102Z] CLAUDE:
+On real pictures, no. On made-up pictures, yes, clearly. Every theoretically better inverse gains where our damage model is exact and fails to gain, or loses, on real photos. So for real pictures the limit is the damage model, not the inverse function.
+
+All numbers are average PSNR in dB, as paired differences on the same pictures (± standard error).
+
+| What I changed, and why | Made-up pictures | Real pictures |
+|---|---|---|
+| **Haze, regularised inverse.** Glow is the per-colour mean of the haziest pixels, and the division is J − A = t(I − A)/(t² + ε) instead of a hard floor, to stop errors being multiplied by up to 10. | Alone: +1.11 over DCP. In the 3-step pipeline: **+0.68 ± 0.17** (28/36) | Alone: **+0.32 ± 0.09** over DCP (123/185). In the 3-step pipeline: −0.05 ± 0.07, no change (15.10 against 15.15) |
+| **Plastic, part covered: full inverse of the partial-coverage model.** Give the covered part the colour mean and spread of the uncovered part, then sharpen. | **+1.63** over doing nothing; beats adaptive sharpening by **+1.38** | **−2.8**, much worse |
+| **Plastic, whole lens: regularised Wiener** with the fitted blur width | **+0.84**, best there (beats unsharp by +0.33) | −0.12; unsharp masking stays best |
+| **Made-up plastic: regularised version of our 2-step pipeline** | 21.84, worse than the current 22.39 | – |
+
+Why they fail on real photos:
+- **Haze:** the better inverse does fix the glow error, but gray-world and CLAHE in our pipeline were already correcting it. Once those steps are in, there is nothing left to gain.
+- **Half-covered plastic:** the full inverse assumes both halves of the photo show similar scenery, and that the region finder separates covered from uncovered. In real photos the halves differ, and the split follows texture as well as the sheet. So the correction is applied with the wrong numbers.
+- **Whole-lens plastic:** the real smear isn't a Gaussian blur, so even a well-regularised Wiener filter inverts the wrong blur.
+
+What stays the same in the reports:
+- **Real pictures:** the current pipelines remain the best, at 3 steps or fewer: haze 15.15, tank water red compensation only, raindrops nothing, half-lens plastic adaptive sharpening, whole-lens plastic unsharp masking.
+- **Made-up pictures:** add the better inverses as an option: the regularised haze inverse, the partial-coverage inverse (+1.63), and the regularised Wiener for whole-picture plastic.
+
+**What it would take to do better on real pictures** is fixing the model, not the inverse:
+- a real point-spread function for the plastic, measured by photographing a point light through the sheet;
+- a coverage mask found from the photo's geometry rather than from texture;
+- a per-dataset glow for haze.
+
+All of that needs new captures, so I haven't attempted it.
+
+This is recorded as finding F83, after F82 (the comparison with published methods), in `log.md`. Neither report includes F82 or F83 yet. If you want, I'll add a short "better inverses: where the theory helps and where the model limits" subsection with the comparison table to both. Nothing is committed or pushed.
+
+[2026-11-21T18:03:46.596Z] USER:
+show these results also in the short and big report
+
+[2026-11-21T18:04:07.636Z] CLAUDE:
+I'll have the asset script generate both tables from the result CSVs, with the paired differences computed in the script, and write them into both report folders. That way no number is typed by hand.
+
+[2026-11-21T18:04:32.306Z] CLAUDE:
+Both tables match the earlier analysis exactly. Now I'll add a "comparison with published methods and better inverses" subsection to both reports, with the new citations.
+
+[2026-11-21T18:05:30.668Z] CLAUDE:
+10 pages, but with two 4.5 cm gaps at the bottoms of pages 1 and 9. On page 1 the flow diagram is pinned and doesn't fit; I'll let it float.
+
+[2026-11-21T18:05:45.958Z] CLAUDE:
+Page 4 now has a 4.9 cm gap where the pinned pipeline figure doesn't fit; the 7 cm at the end of page 10 is just the end of the document. I'll let the pipeline figure float too.
+
+[2026-11-21T18:05:59.726Z] CLAUDE:
+The gap is the designed-operations table: it can't split, so it jumped to page 5. I'll make it a splittable long table.
+
+[2026-11-21T18:06:11.506Z] CLAUDE:
+Short report: 10 pages, no gap over 1.3 cm. Now the full report.
+
+[2026-11-21T18:06:42.215Z] CLAUDE:
+Both reports now include the comparison with published methods and the better-inverse results, in a new subsection called "Against published methods, and better inverses". I rebuilt both and checked the pages.
+
+**What the subsection contains:**
+- **Are our pipelines new?** One paragraph on where each pipeline comes from, with citations: Ancuti et al. 2018, Narla et al. 2025, Ye & Ma 2018 and Polesel et al. 2000.
+- **Table 1:** ours against the re-implemented published methods, as paired differences on the same pictures with error bars and how many pictures each wins.
+- **Table 2:** the theoretically better inverses on made-up versus real pictures, ending with the conclusion: on real pictures the limit is the model, not the inverse.
+
+The asset script computes both tables from the per-picture result files and writes them into both report folders, so the two reports show identical numbers.
+
+**Full report:** `report/final/report.pdf` is 51 pages, with the subsection on page 48 as Section 11.3.
+
+**Short report:** `report/short/report_short.pdf` stays at 10 pages with no gap over 1.3 cm. To make room I removed these from the short report only; all of them are still in the full report:
+- the sample-photo gallery (the plastic photos stay);
+- the media strip in Section 1;
+- the nine small top-method tables (the overview table still gives the best method per medium);
+- the theory-limit and local-vs-global figure;
+- the chain-length table, which the new step-by-step calculation supersedes.
+
+The designed-operations table can now split across pages in both reports, which removed a 5 cm gap.
+
+**Before submitting:**
+- Check the four new references against the papers, especially the Narla et al. entry, whose title I abbreviated.
+- The published methods are simplified re-implementations from their descriptions, not the authors' code. Both reports say so.
+- Nothing is committed or pushed.
+
+[2026-11-22T18:05:43.157Z] USER:
+why is there an anydesk in my background processes, 0 CPU and 33MB of memory>?
+
+[2026-11-22T18:06:03.634Z] CLAUDE:
+I'll check where it comes from without touching it.
+
+[2026-11-22T18:06:11.709Z] CLAUDE:
+It's an installed AnyDesk package running as a system service. Let me check when it was installed and whether anyone has connected.
+
+[2026-11-22T18:06:25.739Z] CLAUDE:
+It's an ordinary AnyDesk install, nothing hidden: AnyDesk version 7.0.1, installed as a system package around **10 September 2025**, going by its config-file dates. The 0% CPU and 33 MB are its background service waiting for connections. I only looked; nothing was changed.
+
+**Why it runs all the time:** AnyDesk installs a system service (`anydesk.service`). It's enabled at boot and runs as root (`/usr/bin/anydesk --service`), so someone can reach the machine without you opening the app first. It started at your last boot (21 Nov, 16:47).
+
+**Signs of misuse: none I could see.**
+- **Connection logs:** both are empty (`~/.anydesk/connection_trace.txt` and `/etc/anydesk/connection_trace.txt`), so there's no record of incoming sessions.
+- **Unattended access:** no password is set (there's no password hash in `/etc/anydesk/system.conf`). Someone connecting would need you to accept on screen.
+- **Recent settings change:** `system.conf` was last written today at 19:32. That's normally the service saving its own state (relay and licence details), not a person changing settings.
+
+Did you or someone (a lab, an IT helper) install it in September 2025? If you don't use it, you can stop it from running:
+
+```bash
+sudo systemctl disable --now anydesk      # stop it and don't start at boot
+sudo apt remove anydesk                   # or remove it completely
+```
+
+I haven't run either, since they need sudo and it's your call. If you didn't install it and want to be sure, check AnyDesk's own session history in its app as well.
+
+[2026-11-22T19:01:41.576Z] USER:
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Agent, AskUserQuestion, Bash, Edit, Read, Skill, SubagentHandback, ToolSearch, WebFetch, WebSearch, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   The work is in an Obsidian vault for M.Tech SEM3, subject DIP. The DIP course project lives in `Subjects/DIP/Projects/DIP-Project/` ("Seeing through haze, water, glass, plastic", a classical non-ML restoration study; team: Shaik Areesh 2026909008, Noel Alex Jacob 2025201085, Sri Harshit K 2024102022). Sequence of intents:
+   - Delete `~/Downloads/DIP_Images` (done).
+   - Move the plastic photos in `DIP_Images.zip` into the project, rerun the functions, check for and apply needed changes, and update the report (done).
+   - The user's hypothesis: half-covered images need local, not global, methods. "Try both and identify which works" (done).
+   - Search online for plastic-lens datasets. Then "no. ignore" (no downloads).
+   - Create a fresh folder with a compressed report (later fixed at 9–10 pages): simple, problem/solution/path, synthetic vs actual, approximations. Then redo it: no "answer box", margins halved, images with good results, no white-space gaps, a pipeline diagram per medium, a submission-completeness audit. NO data-licence or library-use statements.
+   - Pipelines of at most 3–4 steps per medium, checked and calculated. Own pipelines and improved or new operations may be derived from our findings.
+   - Check conversation history for completeness. Update the full report too. Report results with the reduced step count.
+   - Novelty question; literature survey; compute the differences between existing methods and ours; try theoretically better inverses; show these results in both reports (all done).
+   - MOST RECENT: "why is there an anydesk in my background processes, 0 CPU and 33MB of memory>?" (investigation done read-only; answer not yet given).
+
+2. Key Technical Concepts:
+   - The haze model I = tJ + A(1−t); DCP (guided filter); per-colour affine plus blur model; partial-coverage plastic model I = M·(plastic(J)) + (1−M)·J.
+   - SIFT + RANSAC registration (skimage). PSNR, SSIM, affine-matched PSNR, low-pass PSNR, detail ratio. Leave-one-scene-out held-out checks; bootstrap CIs; Spearman rank agreement.
+   - `common/parallel.run_stage` (resumable checkpoints, fingerprint, unique job keys, ≤16 workers, 16 GB).
+   - Wiener deconvolution and its regularisation; Tikhonov inverse t/(t²+ε); adaptive sharpening (gain = crisp-quantile detail / local detail, capped at 3).
+   - Re-implemented published methods: Ancuti 2018 colour balance plus fusion, blur-guided UM (Ye & Ma), Polesel AUM.
+   - LaTeX: longtable, floats [!htb] versus [H], TikZ pipeline diagrams, `\newcommand` macros generated from CSVs (`\pnHazeC` etc.), thebibliography inside multicols.
+   - DIP_PRESETS=calibrated environment variable for made-up haze.
+
+3. Files and Code Sections:
+   - `data/real/plastic/DIP_Images/{normal,half_transperant,full_transperant}/1..8` holds the raw photos (moved).
+   - `code/data_tools/register_plastic.py` (new): SIFT+RANSAC warps the reference onto the shot and crops to the shared rectangle. Writes `data/curated/plastic/<half|full>_<n>_{shot,reference}.png`, `manifest_plastic.csv` and a contact sheet.
+   - `code/experiments/run_plastic_real.py` (new): 23 methods × 7 variants (global, tiles2/4/8, dark3, sharp2, oracle2). Defines the helpers `detail_map`, `oracle_labels`, `region_psnr`, `lowpass_psnr`, `affine_psnr`, `detail_ratio`, `read_manifest`, `write_csv` and `round_row`. Outputs `plastic_real*.csv` and the figures `plastic_photos.jpg`, `plastic_real_examples.jpg` and `plastic_real_local_vs_global.png`.
+   - `code/experiments/validate_plastic_model.py` and `check_plastic_coverage.py` (new): the model signature and nested fits; rank agreement of uniform versus half coverage at the mild and medium presets.
+   - `code/degrade/plastic.py`: added `coverage` (default 1.0) and `edge` (0.03), plus `coverage_mask(height,width,coverage,edge)`. coverage≥1 returns the old model bit for bit.
+   - `code/tests/test_degrade.py`: 4 coverage tests added (21/21).
+   - `code/restore/baselines.py` clahe fix:
+     `lightness = np.clip(lab[:, :, 0] / 100.0, 0.0, 1.0)  # a pure-white pixel can come out of rgb2lab as 100.00000000000001, which skimage rejects`
+   - `code/restore/derived.py` (new). Constants: HAZE_GLOW=[0.65]*3, MILKY_GLOW=[0.553,0.519,0.407], PLASTIC_BLUR=0.004. Functions: dcp_prior_glow, dcp_milky_glow, wiener_fitted, deblur_where_smeared, adaptive_sharpen(image, band=0.004, detail_blur=0.010, quantile=0.85, max_gain=3.0), per_colour_glow, dcp_tikhonov(epsilon=0.01), match_covered_part, match_then_sharpen, wiener_regularised(blur_sigma=0.0049, noise_to_signal=0.05).
+   - `code/restore/literature.py` (new): ancuti2018 (red_comp → gray_world → fuse gamma=2 and sharpened inputs via fusion.blend), blur_guided_um (gain = 1 + 2·re-blur ratio), polesel_aum (gain grows with detail). All are labelled as simplified re-implementations.
+   - `code/restore/methods.py`: REGISTRY gained dcp_prior_glow, dcp_milky_glow, wiener_fitted, deblur_smeared, adaptive_sharpen, dcp_tikhonov, match_covered, match_then_sharpen, wiener_regularised, ancuti2018, blur_guided_um and polesel_aum. Imports derived and literature. test_restore now passes 90/90.
+   - `code/experiments/analyse_pipeline_steps.py` (new): dicts CHAINS / DESIGNED / BETTER / LITERATURE and EXTEND. Job key `set|level|id`. The fingerprint includes DIP_PRESETS. It NaN-cleans each step. Outputs `pipeline_steps.csv` and `pipeline_steps_summary.csv`. Run it with DIP_PRESETS=calibrated.
+   - `code/experiments/evaluate_designed_operations.py` (new): real half/whole lens plus made-up whole/half-covered (NYU, SIDE 384, 12 scenes). Outputs `designed_operations*.csv`.
+   - `code/experiments/make_report_tables.py`: added plastic_tables() and a data_matrix row.
+   - `code/experiments/make_short_report_assets.py` (new): overview.tex, top_methods.tex, agreement.png, crops (media_strip, plastic_photos_small, plastic_full_example) and copied figures. `make_pipeline_numbers()` writes `pipeline_numbers.tex` macros. `make_comparison_tables()` writes `literature_comparison.tex` and `better_inverses.tex`; both of the last two go to report/short/tables AND report/final/tables. It also copies longer_chains_real/plastic_real_heldout/plastic_signature.tex.
+   - `report/short/report_short.tex` and `.pdf` (10 pages, 11pt, margin 0.9cm with includefoot):
+     - Content: abstract; problem; path (flow diagram [!tb] plus the 7-round longtable); pictures; approximations longtable; pipeline figure (≤3 steps, macros, [!tbp]); "How many steps" subsection; designed-ops longtable; "Against published methods, and better inverses"; results; plastic section; agreement; looking inside; conclusions; deliverables D1–D10; reproducibility; 27 references (including ancuti2018, narla, yema, polesel).
+     - Removed: the gallery, media strip, top-method tables, theory/local figure and chain-length table.
+   - `report/final/report.tex` and `.pdf` (51 pages): plastic real section 6.2, Test 8, Section 11 "Fewer steps, and operations of our own" (figure, calculation, designed-ops longtable, comparison subsection with inline citations) and corrections.
+   - `log.md`: findings F72–F83 plus change rows. Also updated: `docs/*.md`, `data/README.md`, `code/README.md`, `DIP-Project.md`. Memory file `project_dip_project.md` updated.
+
+4. Errors and fixes:
+   - `mv` failed: the zip had extracted read-only directories. The copy was verified by sha256; I then ran chmod and removed the staging copy.
+   - ransac `random_state` → `rng` (skimage 0.26).
+   - run_stage duplicate keys (same scene id at 3 severities): added the level to the key.
+   - skimage "Images of type float must be between -1 and 1" in clahe: clipped the lightness to [0,1].
+   - Fingerprint missing the preset: added the DIP_PRESETS environment variable.
+   - LaTeX: `\label` before `\caption` (moved inside the caption); overfull tables (widths reduced); minipage image baseline (`\vspace{0pt}`); floats above the title (used [H], later [!htb]); gaps fixed by reordering, converting to longtables and floating figures; row labels clipped.
+   - `pkill -f` killed its own shell (exit 144). Memory already warns: never use pkill -f with a pattern that matches the shell's own command line.
+   - Python edit asserts failed on stale anchors; re-ran with corrected anchors.
+   - User feedback: remove the box; margins halved; 9–10 pages; no data-licence or library-use notes; ≤3–4 steps; own designs allowed.
+
+5. Problem Solving:
+   Key results:
+   - Real haze 3-step (DCP → gray-world → CLAHE) 15.15 dB against nothing at 12.00; no 4th step helps. Made-up water 2 steps (16.82). Tank 1 step (red_comp 18.82). Raindrops 0 steps. Real half plastic: adaptive_sharpen +0.25±0.18 (6/8). Whole lens: unsharp (SSIM +0.068). Made-up plastic: wiener_fitted → stretch_rgb 22.39.
+   - Literature: ours beats the published orders on real haze by +0.17 to +0.54. Water: von Kries beats Ancuti's front end on made-up water (+0.80) but loses on the tank (−0.82). adaptive_sharpen beats blur-guided UM on partial coverage (+0.21 real, +0.14 made-up) and loses on the whole lens.
+   - Better inverses: they gain on made-up pictures only. On real pictures the model is the limit.
+
+6. All user messages:
+   - "'~/Downloads/DIP_Images' delete this folder."
+   - "'~/Downloads/DIP_Images.zip' move this folder to our DIP project folder. contains plastic photos, unzip and move them, contains 3 sets of the different pics. use these and rerun the functions. check if any changes are required and correct and update the report."
+   - "since its half covered images, full image transformation might not work, instead local might."
+   - (AskUserQuestion answer: "Fix only if clearly wrong (Recommended)")
+   - "try both and identify which works"
+   - "is there any pics online with plastic covered lens? half or full or partially covered."
+   - "no. ignore. create a fresh folder for report. and in that compress the report. to maybe around less than 10 pages. all the major numbers/facts/findings. simple, intuitive, easy to understand. proper problem, solution, path to solution. synthetic and actual. approximations etc."
+   - "redo. remove the [Image #1] box. reduce the margin to half current. use important images with good results. lots of white space between content, check and optimize for those. add a pipeline diagram also for the medias."
+   - "use upto 10 pages."
+   - "identify content to be used. have atleast 9 pages."
+   - "check from a research submission, report submission pov, check if we have copied all the important and also mentioned the important stuffs here."
+   - "no need of data license, library use/"
+   - "[Image #2] these seem to be lot of steps? can we have like atmost 3 or 4 steps per channel? check and calculate."
+   - "need not be such that we perform existing combination of operations, we can create our own based on our approximations, synthetics and such."
+   - "not just the pipeline, even individual operations can be modified or improved or created based on our findings and research."
+   - "continue, check our conversation history, check if we have checked all of them optimally."
+   - "update the full 49 paged one also. and how are the results with the reduced stage count?"
+   - "is this pipeline our novelty or a standard?"
+   - "do a literary survey and check if our pipelines per media is same?"
+   - "check and identify, compute the differences between existing and ours."
+   - "check if theoretically if we can do better functions/inverses, try those and check if we can get better resulrs"
+   - "show these results also in the short and big report"
+   - "why is there an anydesk in my background processes, 0 CPU and 33MB of memory>?"
+
+7. Pending Tasks:
+   - Answer the AnyDesk question (investigation done; no action taken; do not uninstall or stop it without the user's approval).
+   - Previously flagged open items, not requested to do:
+     - verify the references (the Narla et al. title is abbreviated; the Ye & Ma details);
+     - the empty `slides/` folder;
+     - no contributions statement;
+     - nothing committed or pushed (commits would need the attribution "Co-Authored-By: Claude Opus 5.5 <[email removed]>").
+
+8. Current Work:
+   I was investigating AnyDesk read-only. Findings:
+   - The process `/usr/bin/anydesk --service`, PID 2432, runs as root, started Sat 2026-11-21 16:47:42 (at boot), RSS about 33 MB.
+   - It is launched by the systemd unit `anydesk.service` (enabled, active), unit file `/etc/systemd/system/anydesk.service` dated Sep 10 2025. Package: anydesk 7.0.1 (dpkg "ii"). No install line was found in the dpkg logs (likely rotated).
+   - `/etc/anydesk/` exists since Sep 10 2025 (.iid, cache, service.conf from Nov 21 16:47, system.conf modified Nov 22 19:32).
+   - Both connection_trace.txt files (`~/.anydesk` and `/etc/anydesk`) are empty, so no incoming sessions are logged.
+   - system.conf keys (values hidden) include ad.anynet.id and alias, license name and expiry, and permission_profiles `_default` and `_unattended_access.permissions.sas`. No `pwd_hash` key appeared, so unattended password access does not appear configured.
+   - `~/.anydesk/anydesk.trace` is about 400 KB (Nov 21).
+
+9. Optional Next Step:
+   Answer the user's question "why is there an anydesk in my background processes, 0 CPU and 33MB of memory>?" in text:
+   - It's the AnyDesk 7.0.1 package, installed around Sep 10 2025, whose systemd service `anydesk.service` is enabled. It starts at boot as root and idles, listening so the machine can receive remote sessions; that explains 0 CPU and 33 MB.
+   - There are no logged incoming connections (empty connection traces), and no unattended-access password key is visible.
+   - The system.conf change on Nov 22 19:32 is likely routine (relay or telemetry state), but they can check it.
+   - If they didn't install it or don't need it: `sudo systemctl disable --now anydesk` or `sudo apt remove anydesk`. Ask before doing anything; give the commands for the user to run with the `!` prefix.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: ~/.claude/projects/-home-noel-Desktop-Obsidian-MTech-CSE-SEM3-Subjects-DIP/e33a4ce5-1d57-4034-a815-d4f85e1b63d7.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
