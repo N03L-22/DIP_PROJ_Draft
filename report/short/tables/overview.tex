@@ -1,0 +1,18 @@
+\begin{tabular}{lrll}
+\toprule
+Pictures & Doing nothing (PSNR dB) & Best method (gain, dB) & DCP (gain, dB) \\
+\midrule
+\multicolumn{4}{l}{\textbf{\textcolor{orange!85!black}{[SYNTHETIC]}} made by us, exact answer known} \\
+haze (12 scenes x 3 strengths) & 11.81 & hist\_spec (+2.68) & dcp (-0.81) \\
+water (12 scenes x 3 strengths) & 14.08 & von\_kries (+2.51) & wb\_dcp (-2.67) \\
+raindrops (12 scenes x 3 strengths) & 25.05 & freq\_laplacian (-0.12) & dcp (-10.11) \\
+plastic (12 scenes x 3 strengths) & 15.76 & stretch (+4.12) & dcp (-3.03) \\
+\midrule
+\multicolumn{4}{l}{\textbf{\textcolor{teal!80!black}{[REAL]}} photographed, with a clean reference} \\
+haze (185 pairs) & 12.00 & fusion\_dcp (+2.76) & dcp (+1.58) \\
+tank water (120 pairs) & 18.72 & red\_comp (+0.10) & dcp (-7.22) \\
+raindrops (58 pairs) & 24.02 & freq\_laplacian (-0.11) & dcp (-9.53) \\
+plastic, half the lens (8 scenes) & 20.20 & freq\_laplacian (-0.27) & dcp (-4.33) \\
+plastic, whole lens (8 scenes) & 18.28 & unsharp (+0.30) & dcp (-3.02) \\
+\bottomrule
+\end{tabular}

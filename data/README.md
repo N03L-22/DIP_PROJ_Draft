@@ -27,7 +27,9 @@ flowchart LR
 | `depth/NYUv2/` | The 3 GB NYU Depth v2 file (read in place, never unpacked) |
 | `_archives/` | The original zips of the five ETH and RESIDE sets, with `SHA256SUMS.txt` (the unzipped copies are the working ones; delete these if space is needed) |
 | `curated/` | The working set: `haze/`, `haze_synthetic/`, `glass/`, `water/`, `depth/nyu/`, `manifest_*.csv`, `contact_sheets/` |
-| `real/<medium>/<level>/` | Our own captures: media `haze`, `water`, `glass`, `plastic`, `stacked`; levels `clear` (reference), `mild`, `medium`, `heavy`. **Empty: still to be captured.** |
+| `real/<medium>/<level>/` | Our own captures: media `haze`, `water`, `glass`, `plastic`, `stacked`; levels `clear` (reference), `mild`, `medium`, `heavy`. **Empty except plastic** (below): still to be captured. |
+| `real/plastic/DIP_Images/` | **Our plastic photographs (2026-11-21):** 8 outdoor scenes x 3 shots, hand-held phone, 960 x 1280: `normal/` (no plastic, the reference), `half_transperant/` (transparent plastic over half the lens), `full_transperant/` (over the whole lens); files `1` to `8` are the same scene across the three folders. Raw, never edited (the folder names keep the photographer's spelling). Not in the repo (`data/` is git-ignored). |
+| `curated/plastic/` | The 16 aligned pairs made from them by `code/data_tools/register_plastic.py` (SIFT + RANSAC; the no-plastic shot is warped onto each plastic shot, both cropped to the shared area): `<half or full>_<scene>_shot.png` and `_reference.png`, with `curated/manifest_plastic.csv` (inliers, crop box, PSNR before and after alignment) and `curated/contact_sheets/plastic_registration.jpg` |
 | `synthetic/matched/` | 288 matched pairs (24 NYU scenes x 4 media x 3 severities) made by `code/degrade/make_matched_pairs.py`, with `manifest_matched.csv` (the clear picture is the exact reference) |
 | `synthetic/bulk/` | Reserved for large severity sweeps; empty (the severity sweep makes its pictures in memory) |
 
@@ -47,7 +49,7 @@ Counts are what the **archives actually contain**; two dataset pages quote diffe
 | Glass | Peking raindrop pairs, `test_a` ([HF mirror](https://huggingface.co/datasets/dronefreak/RainDrop)) | 58 | 64 MB | one file had downloaded empty; re-fetched and verified |
 | Depth | [NYU Depth v2](https://cs.nyu.edu/~fergus/datasets/nyu_depth_v2) labeled file | 1,449 RGB-D | 2.8 GB | for synthesis; no learned depth |
 | Glass (fog, drops, dirt) | TUM set ([DOI](https://doi.org/10.14459/2024mp1760061)) | — | 2.9 GB (two folders, 1.8 GB + 1 GB) | **not downloaded**: browser download was too slow, rsync and FTP ports are blocked from this machine |
-| Plastic | none exists | — | — | own captures only |
+| Plastic | none exists publicly | — | — | **own captures** (`real/plastic/DIP_Images/`, 24 photographs, 2026-11-21): the dB against their reference are not comparable with the exact-reference sets (exposure differs between shots, leaves moved) |
 
 All archive files pass their integrity tests; a check of every image file found none unreadable.
 

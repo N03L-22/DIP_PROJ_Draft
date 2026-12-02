@@ -187,7 +187,18 @@ The convolution becomes a product, so the picture is multiplied by a Gaussian lo
 
 $$ \hat I(f)=t\,\kappa\,e^{-2\pi^2\sigma^2f^2}\,\hat J(f)\quad(f\ne0). $$
 
-*Measured:* the synthetic pictures match $R(f)=t\,\bar\kappa\,e^{-2\pi^2\sigma^2f^2}$ with error 0.0007 (F42). **Restoration** is the Wiener deblur $\hat J=\dfrac{H^{*}}{|H|^{2}+K}\hat I$ with $H=e^{-2\pi^2\sigma^2f^2}$, after removing the veil and dividing by $t\kappa$; it works only at mild blur because the Gaussian $H$ is tiny at high $f$ (noise amplification). We found no real plastic data yet (open item).
+*Measured:* the synthetic pictures match $R(f)=t\,\bar\kappa\,e^{-2\pi^2\sigma^2f^2}$ with error 0.0007 (F42). **Restoration** is the Wiener deblur $\hat J=\dfrac{H^{*}}{|H|^{2}+K}\hat I$ with $H=e^{-2\pi^2\sigma^2f^2}$, after removing the veil and dividing by $t\kappa$; it works only at mild blur because the Gaussian $H$ is tiny at high $f$ (noise amplification).
+
+### Real photographs and partial coverage (2026-11-21, F72 to F78)
+
+Our own photographs (8 scenes, a transparent sheet over half or all of the lens) changed two things in this section.
+
+- **Strength.** Real plastic sits at about the *mild* preset (fitted blur $\sigma\approx0.002$ to $0.005$ of the longer side; sharpness ratio 0.63 and 0.41 against 0.50 for mild and 0.29 for medium). The medium and heavy presets ($t=0.70$ and $0.45$ with a milky veil) are far stronger than any photograph: a transparent sheet mostly smears, it hardly dims.
+- **Coverage.** When the sheet covers only part of the lens, the model above is wrong in *where* it acts. With a coverage mask $M(x)\in[0,1]$ (1 under the sheet, 0 outside, a soft ramp across its edge):
+
+$$ I = M\,\big(t\,\kappa\odot(h*J)+A(1-t)\big)+(1-M)\,J. $$
+
+  `degrade/plastic.py` implements this with `coverage` (share of the picture's width under the sheet, from the left) and `edge` (ramp width, as a share of the longer side); `coverage = 1` gives $M\equiv1$, the original equation, bit for bit. Fitting the two-region version to the real photographs gained $+2.1$ dB over the uniform model for a half-covered lens and $+0.07$ dB for a fully covered one. The setting exists in Python only; `demo/synth.js` does not have it.
 
 ---
 
@@ -213,7 +224,7 @@ the proposal's stacked equation. For $n$ layers, $t_{\text{eff}}=\prod_i t_i$ an
 | Water | $I_c=J_ce^{-\beta_cd}+B_c(1-e^{-\beta_cd})$ | $R_c(f)=t_c$ | exact for three colours | revised model (separate backscatter coefficient) added as an option |
 | Glass film | haze with $t_v(x)$ slowly varying, no depth | like haze, veil at low $f$ | by the haze checks | none |
 | Glass droplets | $I=(1-w)J+w(0.9\,g*J+0.1A)$ | $R=\sqrt{(1-\mu h)^2+\mathrm{Var}(w)h^2}$ | real drops $R\approx0.90$, fitted $\mu=0.18$; error 0.176 to 0.097 | **droplets-only** calibrated preset (veil and smudge off) |
-| Plastic | $I=t\kappa(h*J)+A(1-t)$ | $R=t\kappa\,e^{-2\pi^2\sigma^2f^2}$ | error 0.0007 | none |
+| Plastic | $I=t\kappa(h*J)+A(1-t)$; with partial coverage $I=M(\cdot)+(1-M)J$ | $R=t\kappa\,e^{-2\pi^2\sigma^2f^2}$ | error 0.0007; real photographs: uniform model fits a whole-lens sheet, a half-covered lens needs $M$ (+2.1 dB) | `coverage` setting added; real plastic is about the mild preset (medium and heavy mislead, F75, F76) |
 | Stack | $I_2=t_1t_2J+t_2A_1(1-t_1)+A_2(1-t_2)$ | $R=\prod R_i$ | error below 0.0004 | none |
 
 > [!note] What the theory explains about the results

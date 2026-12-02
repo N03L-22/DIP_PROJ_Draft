@@ -1,0 +1,102 @@
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\SYN\ haze}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+hist\_spec & 14.49 & +2.68 \\
+eq\_hsi & 14.01 & +2.20 \\
+hist\_eq & 13.57 & +1.76 \\
+hist\_eq\_rgb & 13.14 & +1.33 \\
+gamma\_auto & 12.90 & +1.09 \\
+none & 11.81 & +0.00 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\SYN\ water}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+von\_kries & 16.59 & +2.51 \\
+eq\_avg\_hist & 15.42 & +1.34 \\
+fusion & 15.32 & +1.24 \\
+hist\_eq & 15.31 & +1.23 \\
+white\_patch & 15.22 & +1.14 \\
+none & 14.08 & +0.00 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\SYN\ raindrops}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+none & 25.05 & +0.00 \\
+freq\_laplacian & 24.92 & -0.12 \\
+stretch & 24.74 & -0.30 \\
+unsharp & 22.99 & -2.06 \\
+dcp\_near\_global & 22.57 & -2.48 \\
+local\_stats & 21.15 & -3.90 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\\[5pt]
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\SYN\ plastic}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+stretch & 19.89 & +4.12 \\
+hist\_eq & 17.64 & +1.88 \\
+clahe & 17.44 & +1.68 \\
+eq\_hsi & 17.04 & +1.28 \\
+retinex & 16.81 & +1.04 \\
+none & 15.76 & +0.00 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\REAL\ plastic, half lens}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+none & 20.20 & +0.00 \\
+freq\_laplacian & 19.94 & -0.27 \\
+adaptive\_nr & 19.62 & -0.59 \\
+unsharp & 19.31 & -0.89 \\
+richardson\_lucy & 19.16 & -1.05 \\
+local\_stats & 19.12 & -1.09 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\REAL\ plastic, whole lens}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+unsharp & 18.58 & +0.30 \\
+freq\_laplacian & 18.43 & +0.14 \\
+none & 18.28 & +0.00 \\
+richardson\_lucy & 18.11 & -0.17 \\
+adaptive\_nr & 17.85 & -0.43 \\
+stretch\_rgb & 17.20 & -1.08 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\\[5pt]
+\noindent\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\REAL\ haze, 185 pairs}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+fusion\_dcp & 14.76 & +2.76 \\
+dcp\_clahe & 14.61 & +2.61 \\
+dcp\_guided & 13.75 & +1.75 \\
+fusion & 13.62 & +1.62 \\
+clahe & 13.59 & +1.59 \\
+none & 12.00 & +0.00 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\REAL\ tank water, 120 pairs}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+red\_comp & 18.82 & +0.10 \\
+gamma\_auto & 18.78 & +0.06 \\
+none & 18.72 & +0.00 \\
+fusion & 17.80 & -0.92 \\
+shades\_of\_gray & 17.36 & -1.36 \\
+eq\_avg\_hist & 17.29 & -1.43 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill\begin{minipage}[t]{0.325\textwidth}\centering\scriptsize\textbf{\REAL\ raindrops, 58 pairs}\\[1pt]
+\begin{tabular}{lrr}\toprule
+method & PSNR & vs none \\\midrule
+none & 24.02 & +0.00 \\
+freq\_laplacian & 23.91 & -0.11 \\
+dcp\_near\_global & 22.13 & -1.90 \\
+unsharp & 21.80 & -2.22 \\
+local\_stats & 21.48 & -2.54 \\
+flat\_field & 20.49 & -3.53 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\\[5pt]

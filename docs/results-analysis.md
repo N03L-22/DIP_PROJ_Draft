@@ -136,8 +136,21 @@ Tables `severity_<medium>.csv`, figures `severity_<medium>.png`: PSNR at 0.25× 
 - **Limits and gaps (F66 to F71).** Real pictures ask for per-colour glow, local variation and blur; refining the synthetic haze that way did not improve its ranking of the methods. The true inverse is 13 to 26 dB above the best chains; the gap is estimation (per-pixel transmission, glow), not the number of steps. Chains derived from the inverse beat the earlier search for plastic by up to 8.4 dB (a per-colour stretch and the true blur width). Beyond repair: heavy synthetic haze (6 of 18 pictures), real Dense-Haze (38 pairs: brightness restored, structure only in part), real tank water (nothing repaired).
 - **Full write-up with figures:** `report/final/report.pdf`; equations: `docs/model-equations.md`.
 
+## 10. Real plastic photographs (2026-11-21; numbers and caveats in `log.md`, F72 to F78)
+Our own set: 8 outdoor scenes, each shot with no plastic, with transparent plastic over **half** the lens and over the **whole** lens (`data/real/plastic/DIP_Images/`; aligned with SIFT + RANSAC because the phone was hand-held). 23 methods, each applied on the whole picture, tile by tile (2, 4, 8 per side) and on regions.
+
+| Question | Answer |
+|---|---|
+| Does any method repair half-covered photographs? | **No.** Nothing beats doing nothing (best CLS on 8x8 tiles, 0.10 dB below). |
+| Whole-lens photographs? | **A little**: mild unsharp masking, SSIM +0.068 on all 8 scenes (PSNR +0.30 +- 0.41, within noise). |
+| Does local beat global (the hypothesis for half-covered pictures)? | **Depends on the method, zero on average** (tiles +0.06 / 0.00 / -0.09 dB at 2, 4, 8 per side). It rescues methods that pick their strength from picture-wide statistics (CLS +3.9 dB, flat-field +2.5, Wiener +2.2, DCP +1.4), hurts stretch, equalisation, CLAHE and colour balance by 1 to 2.4 dB, and nothing reaches doing nothing. Regions found from the picture are slightly worse than tiles; regions found with the help of the reference add nothing. |
+| Is the synthetic plastic like the real one? | **Only the mild preset.** Medium and heavy are far stronger than any photograph and rank the methods oppositely (Spearman -0.26 against real half-covered, -0.24 against whole); mild agrees (+0.77, +0.86). |
+| Is the uniform model right? | For a whole-lens sheet yes (a covered/uncovered split adds +0.07 dB in fit); for a half-covered lens no (+2.1 dB). `degrade/plastic.py` has a `coverage` setting (default 1 = old model). |
+
+**What this changes in the earlier sections:** the synthetic plastic results from the medium and heavy presets (stretch wins; the derived chains +8 dB; plastic stacks) describe the model, not real plastic. Caveats: 8 scenes, one phone, outdoors, hand-held (exposure differs, leaves moved), best-of-161 settings is optimistic (use the leave-one-scene-out table). Tables: `results/tables/plastic_real*.csv`, `plastic_model_*.csv`, `plastic_coverage_*.csv`; figures `plastic_real_*.png/jpg`, `plastic_model_fit.png`.
+
 ## 8. Still to do
-- Capture real water, glass (fog and dirt), plastic and stacked pictures with a clear reference: the main gap in the evidence.
+- Capture real water, glass (fog and dirt) and stacked pictures with a clear reference: the main gap in the evidence (plastic captured 2026-11-21, see section 10).
 - Re-run the sweeps over wider ranges where the best value sat at the edge (water `red_comp`, glass `top_hat`, water DCP patch).
 - Stage 6: failure analysis with dark-channel statistics and transmission maps, and the stacked-layer experiment (`degrade/stack.py` is ready).
 - Report each result with its caveat from the box at the top.

@@ -31,7 +31,7 @@ def gray_world(image):
 def clahe(image, clip_limit=0.01, tiles=8):
     """Local contrast boost (CLAHE) on the lightness only, so colours are not shifted. Library: scikit-image."""
     lab = rgb2lab(image)
-    lightness = lab[:, :, 0] / 100.0
+    lightness = np.clip(lab[:, :, 0] / 100.0, 0.0, 1.0)  # a pure-white pixel can come out of rgb2lab as 100.00000000000001, which skimage rejects
     kernel = max(8, max(image.shape[:2]) // tiles)  # tile size in pixels
     lab[:, :, 0] = 100.0 * equalize_adapthist(lightness, kernel_size=kernel, clip_limit=clip_limit)
     return lab_to_rgb(lab)

@@ -15,8 +15,9 @@
 
 \title{Seeing Through Haze, Water, Glass and Plastic\\\large Can classical image processing restore the picture? A simple walk-through}
 \author{Shaik Areesh, Noel Alex Jacob, Sri Harshit K\\ Digital Image Processing (CS7.404), IIIT Hyderabad}
-\date{4 November 2026 (presentation 12 November)}
+\date{4 November 2026, real plastic photographs added 21 November 2026 (presentation 12 November)}
 
+\input{tables/pipeline_numbers.tex}
 \begin{document}
 \maketitle
 \begin{center}\begin{tabular}{lr}\toprule
@@ -28,6 +29,8 @@
 
 \begin{abstract}\noindent
 We take pictures that were spoiled by haze, murky water, rain on glass or cloudy plastic, and try to repair them using classical image-processing tools only (no machine learning). The well-known Dark Channel Prior (DCP) is our baseline. Because real spoiled pictures with a known ``clean'' answer are rare, we also \emph{make} spoiled pictures ourselves (\SYN). A large part of this report asks: \emph{can the made-up pictures be trusted to predict what happens on real ones?} The short answer: partly. They agree well for glass; for haze the full ranking of methods agrees only moderately (rank correlation +0.30 with our calibrated haze and +0.57 with the original haze on 90 scenes, and only +0.09 on outdoor scenes), though the verdict about DCP is the same.
+
+We also photographed plastic ourselves (\REAL): eight outdoor scenes, each with no plastic, with a transparent sheet over half of the lens and over the whole lens. With half the lens covered none of 23 existing methods beat doing nothing, but an adaptive sharpening we designed from our findings did (\pnPhAsg~dB, better on \pnPhAsn\ scenes); with the whole lens covered only mild sharpening helped (SSIM +0.07 on all eight scenes). Running a method tile by tile instead of on the whole picture rescued the methods that choose their strength from picture-wide statistics and hurt the others, and on average over 23 methods it changed nothing. Real plastic turned out much milder than our medium and heavy presets, which rank the methods in the opposite order (rank correlation $-0.26$), so the plastic results built on those presets do not transfer to real plastic.
 \end{abstract}
 
 \paragraph{How to read the tags.} Every figure and table says where its pictures came from: \SYN\ pictures we made from clean photos (the true answer is known exactly), \REAL\ photographs that were really spoiled and have a clean twin, or \BOTH\ a comparison between the two.
@@ -51,8 +54,8 @@ We ask four things:
 \ref{sec:data} & \textbf{The pictures we use}: made-up (synthetic) and real, and why we need both.\\
 \ref{sec:methods} & \textbf{The repair methods}: every technique explained in a line, the pipelines (flow diagrams and pictures of each step), and how we score.\\
 \ref{sec:synthetic} & \textbf{Results on made-up pictures}, where the true answer is known.\\
-\ref{sec:real} & \textbf{Results on real pictures}, haze, raindrops and underwater.\\
-\ref{sec:compare} & \textbf{Can made-up pictures stand in for real ones?} Seven tests.\\
+\ref{sec:real} & \textbf{Results on real pictures}, haze, raindrops, underwater and our own plastic photographs.\\
+\ref{sec:compare} & \textbf{Can made-up pictures stand in for real ones?} Eight tests.\\
 \ref{sec:local} & \textbf{Global or local}: should a method act on the whole picture or tile by tile?\\
 \ref{sec:why} & \textbf{Why it works this way}, then conclusions and limits.\\\bottomrule
 \end{tabular}\end{center}
@@ -87,7 +90,7 @@ Medium & What it does & Difference from plain haze\\\midrule
 Haze & Fraction $t$ falls with distance; grey-white glow. & The base case.\\
 Water & Same, but red light dies first, so far things turn blue-green. & Each colour has its own $t$; the glow is dark blue-green, not bright.\\
 Glass & A milky film, smudges, and \emph{raindrops}. Drops act like tiny lenses that replace small patches of the scene. & Raindrops are patches, not a smooth veil.\\
-Plastic & Dims, tints (often yellow), \emph{blurs} slightly, and adds a veil. & The blur is new; it is the same everywhere (not distance-dependent).\\\bottomrule
+Plastic & Dims, tints (often yellow), \emph{blurs} slightly, and adds a veil. & The blur is new; it is the same everywhere (not distance-dependent). In our photographs the sheet often covers only part of the lens, so the damage stops part-way across the picture.\\\bottomrule
 \end{tabular}\end{center}
 \paragraph{The same four media in the literature's terms.}
 \begin{center}\small\begin{tabular}{p{1.4cm}p{4.6cm}p{4.4cm}p{4.8cm}}\toprule
@@ -120,7 +123,7 @@ We need pairs: a spoiled picture and the clean picture it came from, so we can s
 Haze & Clean indoor photos (NYU Depth v2, 24 rooms) with their measured depth are fogged with the equation above; 3 strengths. & O-HAZE, I-HAZE, Dense-Haze, NH-Haze (a fog machine was used and the same scene photographed with and without): 185 pairs.\\
 Water & Same, with per-colour attenuation. & (a) TUB: 1,183 pairs from a water tank in which milk was added in 10 steps, camera and objects fixed, so each turbid picture has a near-clear twin (the least turbid picture of the same view). (b) UIEB: 150 ocean and reef photos with \emph{no} clean twin, so only reference-free scores.\\
 Glass & Same, rain drops and film. & RainDrop dataset (58 photos of a pane with drops and the same pane clean).\\
-Plastic & Same, blur and tint. & \textbf{None exists.} Own captures are planned.\\\bottomrule
+Plastic & Same, blur and tint (and a sheet that covers only part of the picture). & Our own photographs: 8 outdoor scenes, each with no plastic, with transparent plastic over half of the lens and over the whole lens (24 photos, 16 pairs after alignment; Section~\ref{sec:realplastic}). No public set exists.\\\bottomrule
 \end{tabular}\end{center}
 
 \paragraph{Why use made-up pictures at all?} Their true answer is exact, we can make as many as we like at any strength, and we can test one thing at a time. \paragraph{What is the catch?} Our equation is a model: if it is wrong, methods may look good on made-up pictures and still fail on real ones. Section~\ref{sec:compare} measures how big that catch is.
@@ -134,7 +137,7 @@ Air & dust, humidity & none & missing & none found\\
 Water & turbidity, backscatter & TUB tank pairs (milk, near-clear reference) & covered, with a caveat (milk) & TURBID (milk, chlorophyll, blue-dye subsets with a clear reference; source not found); UFEN (talcum powder, with turbidity readings); SOTRUE (stereo, turbid; not checked)\\
 Water & green or blue tint & UIEB ocean photos, no reference & partly & TURBID blue-dye subset (clear reference)\\
 Water & algae, sand, plankton & none & missing & TURBID chlorophyll subset (closest to algae); UFEN talcum powder (as fine sediment)\\
-Plastic & material haze, scratches & none (synthetic model only) & missing & none public; papers use ground-glass diffusers with a clear reference but release no data\\
+Plastic & material haze, scratches & own photographs of a transparent sheet over half or all of the lens, with a no-plastic reference (8 scenes, one phone; no scratches or crystals) & partly & none public; papers use ground-glass diffusers with a clear reference but release no data\\
 Glass & raindrops & RainDrop pairs (58) & covered & Eigen et al. 2013 (dirt and rain on windows); ``Seeing through Unclear Glass'' (release unconfirmed)\\
 Glass & smudges, dust, condensation & none (synthetic film and smudge) & missing & Flare7K++ (962 real flare photos taken through dusty and scratched lenses; non-commercial; Google Drive and Baidu)\\
 Glass & halos around lights & none & missing & Flare7K++ (night-time flare)\\
@@ -333,7 +336,7 @@ Plain reading of the table:
 \item \textbf{Haze:} histogram methods lead; DCP is barely better than nothing. (With our \emph{original} hand-made haze, DCP was clearly best. That difference is the main story of Section~\ref{sec:compare}.)
 \item \textbf{Water:} a colour correction (von Kries) wins, because water mostly shifts colours. (On real tank water nothing beats doing nothing; see Section~\ref{sec:realwater}.)
 \item \textbf{Glass:} nothing beats ``none''. Raindrops replace patches of the scene; no global operation can bring those patches back.
-\item \textbf{Plastic:} a plain contrast stretch wins; plastic is mostly a dimming, which a stretch undoes.
+\item \textbf{Plastic:} a plain contrast stretch wins; plastic is mostly a dimming, which a stretch undoes. \textbf{This holds only for our medium preset, which dims the picture to 70\%.} Real plastic photographs are not dimmed that much, and on them a stretch lost to doing nothing (Section~\ref{sec:realplastic}).
 \end{itemize}
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{report_gain_over_none.png}\caption{\SYN\ Gain over doing nothing, per method and medium (blue bars help, red hurt).}\end{figure}
@@ -349,7 +352,7 @@ We tried every chain of up to three steps from a short list, choosing the best o
 \item \textbf{Yes, order matters}, by up to 3.1 dB between the best and worst order of the same steps.
 \item \textbf{Haze:} a contrast chain \emph{before} DCP beats DCP alone (13.66 against 12.86 dB). So \textbf{something does beat DCP}, but only by a modest amount.
 \item \textbf{Water:} red-channel compensation then von Kries, +5.0 dB over DCP (18.03 against 13.05).
-\item \textbf{Plastic:} Richardson-Lucy deblur, sharpen, then DCP.
+\item \textbf{Plastic:} Richardson-Lucy deblur, sharpen, then DCP (\SYN, medium preset, six held-out pictures). Over all 36 made-up plastic pictures this chain scores only \pnPmR~dB, below doing nothing (\pnPmN); a two-step pipeline derived from the model does far better (\pnPmB~dB, Section~\ref{sec:fewer}). This does not carry over to real plastic: on our photographs DCP alone lost 3 to 4 dB, and the best that real plastic allowed was doing nothing or a mild unsharp mask (Section~\ref{sec:realplastic}).
 \end{itemize}
 Post-processing is not free: histogram equalisation after gray-world helps haze (+3.8 dB) but hurts when applied after DCP (-1.5 dB).
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{report_postprocessing.png}\caption{\SYN\ What an extra step adds after a base method (change in PSNR; blue helps, red hurts).}\end{figure}
@@ -386,10 +389,37 @@ Two kinds of real underwater data.
 \begin{figure}[H]\centering\includegraphics[width=\textwidth]{report_ba_uieb.jpg}\caption{\REAL\ Ocean and reef photos (no clean reference). Left: original; then six repairs. Colour correction (red compensation, von Kries) brings back warm colours; \texttt{wb\_dcp} and \texttt{fusion} over-correct and turn the seabed red; UDCP turns the scene dark blue.}\end{figure}
 On these photos the problem is mostly \emph{colour}, and the colour methods work visibly better than DCP-style methods, in line with the synthetic water results. We cannot put a number on it, because reference-free scores disagree with each other (UCIQE prefers UDCP and stretch, while the remaining colour cast prefers equalised-average-histogram, fusion and von Kries; see the project log, finding F55).
 
+\subsection{Real plastic photographs \REAL}
+\label{sec:realplastic}
+No public data set has real plastic, so we made one: eight outdoor scenes, each photographed three times with the same phone held by hand, with no plastic (the reference), with a transparent plastic sheet over \emph{half} of the lens, and with the sheet over the \emph{whole} lens.
+\begin{figure}[H]\centering\includegraphics[width=.6\textwidth]{plastic_photos.jpg}\caption{\REAL\ Four of the eight scenes, as photographed. The sheet smears and clouds what is behind it; with half the lens covered the damage stops part-way across the picture (scene 4: the left side is smeared, the right side is crisp).}\end{figure}
+
+\paragraph{Lining the photographs up.} The phone moved between the three shots, so the reference does not lie exactly on the plastic shot, and a plain PSNR would mostly score camera shake. For each shot we find SIFT keypoints in it and in the reference, keep the matches that agree on one perspective transform (RANSAC), warp the \emph{reference} onto the shot (the repair methods see the shot exactly as taken) and crop both to the area they share. All 16 pairs aligned (84 to 1982 agreeing matches) and the alignment raised PSNR by 1.6 to 7.5 dB. Three things remain in the scores: the phone chose a different exposure and white balance for every shot, leaves moved in the wind, and the warp softens the reference slightly. So the dB values here are not comparable with the exact-reference sets; only the methods are comparable with each other.
+
+\paragraph{What we ran.} 23 methods (the 16 of the plastic list, plus seven aimed at an uneven veil, a tint or a wide blur), each applied seven ways: on the whole picture; tile by tile on 2$\times$2, 4$\times$4 and 8$\times$8 grids; on three regions found from the dark channel; on two regions found from local sharpness (smeared against crisp); and on two regions found with the help of the reference, an upper bound on what a perfect region finder could give. Besides PSNR and SSIM we use three scores that tolerate the leftover misalignment and exposure error: PSNR after the best gain and offset per colour (removes the exposure difference), PSNR of both pictures after a blur of 2\% of the picture size (a leaf that moved a few pixels disappears, a veil or tint does not), and the amount of fine detail compared with the reference (1 means as detailed).
+\begin{table}[H]\centering\scriptsize\tablein{plastic_real_methods}\caption{\REAL\ Change in PSNR (dB) against doing nothing, for each method applied to the whole picture and on 4$\times$4 and 8$\times$8 tiles; mean of 8 scenes for each coverage. Negative means worse than doing nothing. The top row gives the PSNR of doing nothing.}\end{table}
+\begin{itemize}
+\item \textbf{Half the lens covered: none of the 23 methods beats doing nothing} (the adaptive sharpening designed later does: \pnPhAsg~dB, Section~\ref{sec:fewer}). The best method (CLS on 8$\times$8 tiles) is 0.10 dB below doing nothing and better on only 2 of 8 scenes; the next, a frequency-domain Laplacian, is 0.27 dB below. In the pictures these ``best'' repairs are almost identical to the shot: the smear is still there (Figure~\ref{fig:plasticexamples}). Choosing the best setting on seven scenes and testing it on the eighth picks doing nothing every time (Table~\ref{tab:plasticheld}).
+\item \textbf{Whole lens covered: mild sharpening helps a little.} Unsharp masking gains $+0.30\pm0.41$ dB in PSNR (within the noise) but $+0.068$ in SSIM on \emph{all eight} scenes (held out, standard error 0.012). The Wiener deblur raises the PSNR of the blurred pictures by 0.6 dB on 8 of 8 scenes (held out): small but consistent, and it shows that a deblur recovers some of the light the sheet scatters.
+\item \textbf{Tone and haze methods hurt.} DCP loses 4.3 dB (half) and 3.0 dB (whole), Retinex 12 and 6 dB, histogram methods 2 to 5 dB. They assume a veil and an uneven tone; this plastic is mostly a smear, and even after the exposure difference is removed they are still below doing nothing.
+\end{itemize}
+\begin{table}[H]\centering\scriptsize\resizebox{\textwidth}{!}{\tablein{plastic_real_heldout}}\caption{\label{tab:plasticheld}\REAL\ Leave-one-scene-out check: choose the best method and way of applying it on seven scenes, score it on the eighth, average over the eight. Gain over doing nothing (scenes improved). Picking the best of 23 methods in 7 ways from 8 scenes is optimistic, which is why this is the number to trust.}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.85\textwidth]{plastic_real_examples.jpg}\caption{\label{fig:plasticexamples}\REAL\ Two scenes for each coverage: the shot, the best method applied globally, the best method applied locally (best by mean PSNR), and the reference. With half the lens covered the best repairs hardly change the picture; with the whole lens covered the unsharp mask is visibly crisper.}\end{figure}
+
+\paragraph{Global or local?} The photographs with half the lens covered are the natural case for local methods, so we tested it directly (heat map below; discussion in Section~\ref{sec:local}). Averaged over all methods, running locally does \emph{not} beat running globally: the change in PSNR against the same method run globally is $+0.06$ dB on 2$\times$2 tiles, $0.00$ on 4$\times$4 and $-0.09$ on 8$\times$8 (13 of 22 methods better on 4$\times$4 tiles, 9 worse), and the three region finders are slightly worse still ($-0.05$ to $-0.33$ dB against global). It depends on the method:
+\begin{itemize}
+\item \textbf{Local rescues methods that choose their strength from picture-wide statistics.} On the half-covered photographs 8$\times$8 tiles take CLS from $-3.97$ to $-0.10$ dB, Wiener from $-3.42$ to $-1.21$, flat-field from $-3.06$ to $-0.58$ and DCP from $-4.33$ to $-2.96$. A single global setting is wrong for one of the two halves; a setting made per tile is wrong less often.
+\item \textbf{Local hurts methods that stretch or equalise.} Histogram equalisation loses a further 2.3 dB on 8$\times$8 tiles, stretch 1.5, gray-world 1.8, CLAHE 1.2, fusion 2.4: each tile picks its own range and the patchwork is penalised.
+\item \textbf{Not even knowing where the plastic is helps.} The regions found with the help of the reference (the best a region finder could do) change PSNR by $-0.05$ dB on average on the half-covered photographs. The limit is not where a method acts.
+\item \textbf{The numbers show a trade-off, not a cure.} CLS on the whole picture brings the smeared part's fine detail back to 0.93 of the reference (doing nothing: 0.41) but over-sharpens the already crisp part to 1.53; on 8$\times$8 tiles the crisp part stays at 0.96 but the smeared part reaches only 0.45. A method that estimates, place by place, how much detail was lost could avoid the trade-off. We built one (adaptive sharpening, Section~\ref{sec:fewer}): it lifts the smeared part to 0.71 while keeping the crisp part near the reference (1.10).
+\end{itemize}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{plastic_real_local_vs_global.png}\caption{\REAL\ Change in PSNR (dB) against doing nothing for every method (rows) and way of applying it (columns), mean of 8 scenes. Blue is better than doing nothing, red worse; almost everything is red. Colours saturate at $\pm6$ dB; the printed numbers are exact.}\end{figure}
+\paragraph{How far to trust this.} Eight scenes from one phone, outdoors, hand-held. The standard errors are as large as the best gains, so the safe statements are the large ones: nothing helps with half the lens covered, tone methods hurt, and mild sharpening helps a little with the whole lens covered. The ranking of the small differences between the best few methods is not reliable.
+
 %--------------------------------------------------------------------
 \section{Can made-up pictures stand in for real ones?}
 \label{sec:compare}
-We compared \SYN\ with \REAL\ in seven ways, from the simplest to the most demanding.
+We compared \SYN\ with \REAL\ in eight ways, from the simplest to the most demanding.
 
 \subsection{Test 1: do they look statistically alike?}
 For each spoiled picture we measure five simple things against its clean twin: how much the darkest values rise (\emph{dark shift}), how much contrast is lost (\emph{contrast ratio}, 1 = unchanged), how much brighter it is, how much detail remains (\emph{sharpness ratio}), and the share of the picture that changed.
@@ -475,6 +505,27 @@ The agreement numbers above come from small samples. To see how much they could 
 \item \textbf{The same-scene twins are the most reliable:} haze +0.81 (+0.67 to +0.84), glass +1.00. Where the scene and haze strength match, the synthetic model ranks the methods like the real picture does; the agreement fades when the scenes differ.
 \end{itemize}
 
+\subsection{Test 8: plastic, now with real photographs \BOTH}
+\label{sec:plastictest}
+Plastic was the one medium that had never met a real picture. Our 16 aligned photograph pairs (Section~\ref{sec:realplastic}) allow the same checks as for haze and glass.
+
+\textbf{Does synthetic plastic look like real plastic?} Same five numbers as before (four shown), measured on the real pairs and on synthetic plastic made from 12 NYU scenes.
+\begin{table}[H]\centering\scriptsize\tablein{plastic_signature}\caption{\BOTH\ How much plastic changes a picture: real photographs against our three presets (mean $\pm$ spread). The real numbers include the phone's different exposure, so the sharpness and contrast ratios are the safest.}\end{table}
+Real plastic sits at about our \emph{mild} preset: sharpness ratio 0.63 (half) and 0.41 (whole) against 0.50 for mild and 0.29 for medium; contrast ratio 0.95 and 0.87 against 0.79 and 0.60; dark-channel shift $+0.09$ and $+0.14$ against $+0.09$ and $+0.23$. Our medium and heavy presets (the sheet lets 70\% and 45\% of the light through, with a milky veil) are far stronger than any photograph: a transparent sheet mostly smears, it hardly dims.
+
+\textbf{Does the model reproduce a photograph?} We tried to rebuild each real shot from its reference with four nested models (blur width searched, one gain and offset per colour); the score is PSNR against the real shot.
+\begin{table}[H]\centering\scriptsize\resizebox{\textwidth}{!}{\tablein{plastic_model_fit}}\caption{\REAL\ How well each model reproduces the real plastic shot (PSNR dB, mean of 8; blur width as a share of the longer side; our presets use 0.003, 0.006 and 0.012). ``Two-region'' applies the plastic model to the smeared part only and an exposure change to the rest.}\end{table}
+Much of the raw difference between a shot and its reference is the phone's exposure, not the plastic (exposure only: $+1.5$ dB half, $+3.0$ dB whole). Blur plus veil over the whole picture, which is what our model does, adds $+0.6$ and $+1.6$ dB. Letting the plastic cover only part of the picture adds a further \textbf{$+2.1$ dB for the half-covered lens, but only $+0.07$ dB for the fully covered one}. So the whole-picture model is right in kind when the lens is fully covered and clearly wrong when it is half covered. The fitted blur (0.002 and 0.005 of the longer side) is in the range of our mild and medium presets.
+
+\textbf{The change we made.} \texttt{degrade/plastic.py} now has a \texttt{coverage} setting (the share of the picture's width under the sheet, with a soft edge); \texttt{coverage = 1}, the default, is the old model bit for bit. We checked that nothing earlier moved: the unit tests pass (21 of 21, four of them new), Python and the demo page's JavaScript still agree to $2\times10^{-16}$ (the demo page does not have the new setting), and the matched plastic stage re-run from scratch reproduces all 576 saved rows with no difference in any score. So the other plastic stages (sweeps, severity, pipelines, theory chains, stacks) are unchanged by construction and were not repeated. We did \emph{not} recalibrate the plastic presets, which would change many results.
+
+\textbf{Does synthetic plastic rank the methods like the photographs?} Rank correlation of the mean PSNR of the 16 methods of the plastic list, with a 95\% interval from resampling scenes in both worlds (1000 times).
+\begin{table}[H]\centering\scriptsize\resizebox{\textwidth}{!}{\tablein{plastic_coverage_agreement}}\caption{\BOTH\ Rank agreement of the methods between synthetic plastic (12 NYU scenes) and our real photographs (8 scenes). ``Half'' synthetic plastic covers half the picture (the new setting); ``uniform'' covers all of it.}\end{table}
+\begin{itemize}
+\item \textbf{The medium preset misleads.} It ranks the methods oppositely to the real photographs ($-0.26$ and $-0.24$) and crowns the stretch, which on real plastic lost 2.6 dB (half) and 1.2 dB (whole). The mild preset agrees strongly ($+0.77$ and $+0.86$). The plastic results built on the medium and heavy presets, such as the stretch winning and the derived chains that gained 8 dB (Section~\ref{sec:theorychains}), are statements about the model, not about plastic.
+\item \textbf{Partial coverage helps the agreement, but this is weak evidence.} Against the real half-covered photographs it raises the agreement from $+0.77$ to $+0.87$ at the mild preset (the intervals overlap) and from $-0.26$ to $+0.90$ at the medium preset. But synthetic half-coverage plastic agrees just as well with the real \emph{whole-lens} photographs ($+0.88$, $+0.89$), so part of the gain is simply that half a picture is less damaged. The model fit above ($+2.1$ dB) is the stronger evidence for the coverage setting; the ranking test is the stronger evidence that medium and heavy plastic mislead.
+\end{itemize}
+
 \subsection{So what can we trust?}
 \begin{center}\small\begin{tabular}{p{4.2cm}p{11.3cm}}\toprule
 Question & Verdict\\\midrule
@@ -482,13 +533,13 @@ Haze: best method & Real and calibrated synthetic agree that DCP alone is weak a
 Haze: full ranking & Moderate to weak: +0.30 (calibrated) to +0.57 (original) on 90 indoor scenes, +0.09 on outdoor scenes with RESIDE's haze, +0.81 on the \emph{same scenes} as the real photos. Different scenes, and even different haze models, move it a lot.\\
 Glass (raindrops) & Synthetic is a good stand-in: +0.85 (+0.79 to +0.89) on 90 scenes, up to +1.00 on the same scenes.\\
 Water & \textbf{Partly checked.} The original (open-sea style) synthetic water disagrees with real tank pairs (+0.3 to +0.4, and a different winner). Milky synthetic water agrees on the verdict (nothing helps much, DCP hurts) but only modestly on the ranking (+0.4). On real ocean photos colour methods look best by eye. Ink: no real data.\\
-Plastic & \textbf{Unchecked}: no real data exists. Treat as model results.\\
+Plastic & \textbf{Checked on 8 scenes (Test 8).} Our own photographs sit at the \emph{mild} preset, and only that preset ranks the methods like the photographs (+0.77 to +0.86); the medium preset ranks them oppositely ($-0.26$). A sheet over only half the lens needs a covered/uncovered model (+2.1 dB in fit). Plastic results from the medium and heavy presets are statements about the model, not about plastic.\\
 Original presets & Misleading for DCP on haze and stretch on glass; kept only for comparison.\\\bottomrule
 \end{tabular}\end{center}
 
 %--------------------------------------------------------------------
 \section{Global or local? Where in the picture should a method act?}\label{sec:local}
-Haze thickens with distance, raindrops cover only parts, plastic is the same everywhere. So should a method decide once for the whole picture (\emph{global}) or separately for each part (\emph{local})? We ran the same method both ways:
+Haze thickens with distance, raindrops cover only parts, and plastic covers the whole lens in our model but only part of it in half of our photographs. So should a method decide once for the whole picture (\emph{global}) or separately for each part (\emph{local})? We ran the same method both ways:
 \begin{itemize}
 \item \textbf{tiles:} cut the picture into a 2$\times$2, 4$\times$4 or 8$\times$8 grid, run the method on each tile, blend the tiles back smoothly;
 \item \textbf{regions found from the picture} (\texttt{dark3}, \texttt{sharp2}): group pixels into three levels of ``haze thickness'' (from the dark channel) or into blurred and sharp areas, and run the method once per group;
@@ -499,6 +550,7 @@ Haze thickens with distance, raindrops cover only parts, plastic is the same eve
 \begin{itemize}
 \item \textbf{Haze (local helps, on both kinds of pictures).} On real haze, histogram equalisation on 4$\times$4 tiles gains +1.95 dB (better on every picture) and turns a method that was worse than doing nothing (10.8 against 11.6 dB) into a useful one (12.7). Guided DCP gains +1.2 dB on 8$\times$8 tiles. On synthetic haze, stretch gains +2.3 dB when given the true depth regions. Depth is the useful information: it is what makes the haze differ from place to place.
 \item \textbf{Water (small gains, synthetic only).} Colour methods gain a little locally (gray-world +0.8, von Kries +0.6), contrast methods lose.
+\item \textbf{Plastic over half the lens (\REAL, our photographs, Section~\ref{sec:realplastic}): it depends on the method, and on average it makes no difference.} Over 23 methods, tiles change PSNR by $+0.06$ dB (2$\times$2), $0.00$ (4$\times$4) and $-0.09$ (8$\times$8) against running globally. Tiles rescue the methods that choose their strength from picture-wide statistics (CLS $+3.9$ dB, flat-field $+2.5$, Wiener $+2.2$, DCP $+1.4$) and hurt stretch, equalisation and colour balance by 1 to 2 dB, but nothing reaches doing nothing. Regions found from the picture are slightly worse than tiles, and regions found with the help of the reference add nothing.
 \item \textbf{Glass (local hurts).} Stretch and histogram equalisation lose up to 9 dB when run per tile, on synthetic and real raindrops. A tile that contains a drop is stretched differently from its neighbour, which creates patchwork. The apparent gains of unsharp, flat-field and local-statistics are \emph{not} locality: these methods measure their scale as a share of the picture size, so on a small tile they act more weakly and drift towards doing nothing, which still beats every variant (24.5 dB on real).
 \end{itemize}
 \subsection{How many tiles?}
@@ -694,13 +746,13 @@ For raindrops the typical and smallest gaps are only 0.2 to 0.6 dB: the best cha
 The inverse of each medium is a short list of operations (undo the gain and offset per colour; undo the depth-dependent transmission; undo the blur), and each operation has a function that approximates it. We built the chains in the order the inverse asks for and tested them next to the best chains of the earlier searches. One function was missing: the stretch in the earlier searches used a single range for all colours, so it could not undo a different gain and offset per colour. We added \texttt{stretch\_rgb} (a separate range per colour), and a Wiener filter whose blur width equals the true blur of the severity (\texttt{wiener\_matched}).
 {\small\input{tables/theory_chains_long.tex}}
 \begin{itemize}
-\item \textbf{Plastic: the derived chains win by a wide margin.} \texttt{wiener\_matched > stretch\_rgb} scores 26.6 dB against 18.1 for the best earlier chain (+8.4 dB), and even with the default blur width \texttt{stretch\_rgb > richardson\_lucy} reaches 22.2 dB (+4.0). The earlier search missed them for two reasons: its pool had no per-colour stretch, and its Wiener filter always assumed one blur width. This chain also lies above the oracle LUT (24.2 dB), as it must: the LUT bounds only chains of pointwise steps, and a deblur is not pointwise.
+\item \textbf{Plastic: the derived chains win by a wide margin.} \texttt{wiener\_matched > stretch\_rgb} scores 26.6 dB against 18.1 for the best earlier chain (+8.4 dB), and even with the default blur width \texttt{stretch\_rgb > richardson\_lucy} reaches 22.2 dB (+4.0). The earlier search missed them for two reasons: its pool had no per-colour stretch, and its Wiener filter always assumed one blur width. This chain also lies above the oracle LUT (24.2 dB), as it must: the LUT bounds only chains of pointwise steps, and a deblur is not pointwise. \textbf{All of this was found on the synthetic medium and heavy presets.} Real plastic is milder and, with half the lens covered, not uniform (Section~\ref{sec:plastictest}), and these chains were not run on the real photographs, so the +8 dB is a statement about the model.
 \item \textbf{Haze: the derived chains do not beat the earlier ones.} \texttt{dcp\_guided > gamma\_auto} (13.5 dB) and the others stay 1.3 to 3.9 dB below the best earlier chain (14.8 dB), and adding a stretch after DCP lowers the score on real haze (13.1 against 14.4 without it). On real haze the best derived chain, \texttt{dcp\_guided > gray\_world} (14.4), is 0.85 dB below the earlier \texttt{dcp\_guided > gray\_world > clahe}.
 \item \textbf{Water: close, but not better.} \texttt{stretch\_rgb > von\_kries} reaches 16.8 dB on synthetic water, 0.6 dB below the best earlier chain; the per-colour stretch alone (14.8) is worse than white balance (17.2) because the damage varies with depth, which a global range cannot follow. On the real tank water the per-colour stretch is harmful (12.9 dB against 18.3 for doing nothing): the near-uniform milky picture has almost no range for the percentiles to estimate, so the stretch amplifies noise.
 \item \textbf{Glass:} chains that assume a slow film (\texttt{flat\_field}) lower the score by 5 dB, as raindrops are not a film.
 \item \textbf{Had we tried them?} Only some. Chains made of the earlier pool's functions at their default settings had been searched (marked ``yes''). Chains using \texttt{stretch}, \texttt{stretch\_rgb}, the matched Wiener filter or the subtraction methods inside a medium's own pool had not (marked ``no'').
 \end{itemize}
-\textbf{So should the functions, their settings and their order change?} Yes, where the theory says what the inverse needs: for plastic the settings (the blur width) and a per-colour stretch matter by 4 to 8 dB, more than any reordering. For haze and water the settings are near their optimum (previous subsection) and the derived chains do not beat the searched ones. The order of deblur and stretch commutes in theory; in practice deblurring first is 0.6 dB better (26.6 against 26.0), because the stretch percentiles are estimated on a blurred picture.
+\textbf{So should the functions, their settings and their order change?} Yes, where the theory says what the inverse needs: for synthetic plastic the settings (the blur width) and a per-colour stretch matter by 4 to 8 dB, more than any reordering. For haze and water the settings are near their optimum (previous subsection) and the derived chains do not beat the searched ones. The order of deblur and stretch commutes in theory; in practice deblurring first is 0.6 dB better (26.6 against 26.0), because the stretch percentiles are estimated on a blurred picture.
 
 \subsection{Should the settings and the order of the steps change?}
 We tuned the settings inside the best real-picture chains on one set of pictures and judged them on two others (the same disjoint sets as in Section~\ref{sec:chainlength}).
@@ -710,6 +762,82 @@ We tuned the settings inside the best real-picture chains on one set of pictures
 \item \textbf{Real tank water, \texttt{red\_comp > unsharp}:} stronger red compensation (2.0) and a wider unsharp mask ($\sigma=0.03$) gain $+0.48\pm0.09$ (B) and $+0.33\pm0.05$ (C), small but consistent. Both best values sit at the edge of the grid, so the best setting may be stronger still.
 \item \textbf{The order matters more than the settings.} The order of the same steps changes the score by up to 3.1 dB (Stage 4d), a subtraction step placed last helps and placed first does not, while tuning the settings gains 0.1 to 0.5 dB. The theory agrees: undo the last layer first, and give each step an unmodified picture to estimate from.
 \end{itemize}
+
+\section{Fewer steps, and operations of our own}\label{sec:fewer}
+The searched chains of Section~\ref{sec:synthetic} were chosen and checked on a few pictures each. Here every pipeline is cut to at most three steps (a step is one method; guided DCP is one step although inside it estimates the glow, the transmission and then inverts), and we \textbf{calculate} the score after each step on all the pictures of each kind: real haze 185 pairs, tank water 120, raindrops 58, our plastic photographs 8 + 8, made-up sets 36 (\texttt{analyse\_pipeline\_steps.py}). We also stop restricting ourselves to existing methods: five operations are derived from our damage models and from what we measured (\texttt{restore/derived.py}, \texttt{evaluate\_designed\_operations.py}); where one beats the existing methods it takes their place (violet boxes).
+\begin{figure}[H]\centering\resizebox{\textwidth}{!}{\begin{tikzpicture}
+\tikzset{q/.style={draw,rounded corners=2pt,fill=blue!7,minimum height=11mm,text width=31mm,align=center,font=\footnotesize,inner sep=2pt},
+         good/.style={q,fill=green!16},bad/.style={q,fill=red!12},ours/.style={q,fill=violet!14,draw=violet!70!black,thick},
+         note/.style={q,fill=white,dashed},lab/.style={draw=none,font=\small\bfseries,text width=17mm,align=right},ar/.style={-{Stealth},thick}}
+\def\dx{3.75}
+\node[lab] at (-2.55,0){Haze\\{\scriptsize real, 185}};
+\node[q](h0) at (0,0){Hazy photo\\\pnHazeN\ dB};
+\node[q](h1) at (\dx,0){Step 1: guided DCP\\(glow, transmission, invert)\\\pnHazeA};
+\node[q](h2) at (2*\dx,0){Step 2: gray-world white balance\\\pnHazeB};
+\node[good](h3) at (3*\dx,0){Step 3: CLAHE\\\textbf{\pnHazeC\ dB}};
+\node[note](h4) at (4*\dx,0){4th step: none of 7 helps (best \pnHazeX\ dB)};
+\foreach \x/\y in {0/1,1/2,2/3}{\draw[ar](h\x)--(h\y);}
+\node[lab] at (-2.55,-1.6){Water\\{\scriptsize made-up sea}};
+\node[q](w0) at (0,-1.6){Blue-green picture\\\pnWmN\ dB};
+\node[q](w1) at (\dx,-1.6){Step 1: red compensation\\\pnWmA};
+\node[good](w2) at (2*\dx,-1.6){Step 2: von Kries white balance\\\textbf{\pnWmB\ dB}};
+\node[note](w3) at (3*\dx,-1.6){Step 3 (optional): unsharp mask\\\pnWmC};
+\foreach \x/\y in {0/1,1/2,2/3}{\draw[ar](w\x)--(w\y);}
+\node[lab] at (-2.55,-3.2){Water\\{\scriptsize real tank, 120}};
+\node[q](t0) at (0,-3.2){Milky tank photo\\\pnWtN\ dB};
+\node[good](t1) at (\dx,-3.2){Step 1: red compensation\\\textbf{\pnWtA\ dB}, then stop};
+\node[bad](t2) at (2*\dx,-3.2){Step 2: von Kries\\\pnWtB: worse};
+\foreach \x/\y in {0/1,1/2}{\draw[ar](t\x)--(t\y);}
+\node[lab] at (-2.55,-4.8){Glass\\{\scriptsize real, 58}};
+\node[good](g0) at (0,-4.8){Raindrop photo: keep it\\\textbf{\pnGN\ dB}};
+\node[bad](g1) at (\dx,-4.8){Step 1: flat-field\\\pnGA};
+\node[bad](g2) at (2*\dx,-4.8){Step 2: unsharp mask\\\pnGB};
+\node[bad](g3) at (3*\dx,-4.8){Step 3: stretch\\\pnGC};
+\node[draw=none,text width=31mm,align=left,font=\footnotesize] at (4*\dx,-4.8){Drops replace patches: every step loses.};
+\foreach \x/\y in {0/1,1/2,2/3}{\draw[ar](g\x)--(g\y);}
+\node[lab] at (-2.55,-6.4){Plastic\\{\scriptsize real, 8 + 8}};
+\node[q](p0) at (0,-6.4){Half lens covered\\\pnPhN\ dB};
+\node[ours](p1) at (\dx,-6.4){Step 1: adaptive sharpening (ours)\\\textbf{\pnPhAsP\ dB}, \pnPhAsn\ scenes};
+\node[q](p2) at (2*\dx,-6.4){Whole lens covered\\\pnPwN\ dB};
+\node[good](p3) at (3*\dx,-6.4){Step 1: unsharp mask\\\textbf{\pnPwUnP\ dB}, SSIM \pnPwUns};
+\node[note](p4) at (4*\dx,-6.4){or ours: \pnPwAsP\ dB, SSIM \pnPwAss};
+\draw[ar](p0)--(p1);\draw[ar](p2)--(p3);
+\node[lab] at (-2.55,-8.0){Plastic\\{\scriptsize made-up, 36}};
+\node[q](m0) at (0,-8.0){Made-up plastic\\\pnPmN\ dB};
+\node[ours](m1) at (\dx,-8.0){Step 1: Wiener, blur width fitted on our photos (ours)\\\pnPmA};
+\node[good](m2) at (2*\dx,-8.0){Step 2: per-colour stretch\\\textbf{\pnPmB\ dB}};
+\node[note,text width=66mm](m3) at (3.5*\dx,-8.0){best existing single step (stretch) \pnPmS; the searched 3-step chain only \pnPmR};
+\foreach \x/\y in {0/1,1/2}{\draw[ar](m\x)--(m\y);}
+\end{tikzpicture}}\caption{The pipeline of each medium, at most three steps, with the mean PSNR after every step (dB). Green: the step where to stop; red: a step that makes the picture worse; violet: an operation we designed (Section~\ref{sec:designed}); dashed: an option or a check. Also tried for haze: DCP then CLAHE \pnHazeAC~dB (2 steps) and fusion after DCP 14.76~dB.}\end{figure}
+
+\subsection{How many steps? The calculation}\label{sec:designed}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\topsep}{1pt}
+\item \textbf{Real haze needs three steps and no more:} DCP $+1.75$~dB, gray-world $+0.52$, CLAHE $+0.88$; none of the seven possible 4th steps helps (best \pnHazeX~dB). \textbf{Made-up water needs two} (red compensation $+1.13$, von Kries $+1.60$; a third adds only $+0.10$). \textbf{Real tank water needs one} (red compensation $+0.10$; von Kries then loses 2.3~dB). \textbf{Raindrops need none} (each step loses 1.3 to 3.5~dB). \textbf{Plastic needs one or two.}
+\item \textbf{Searched chains can mislead when checked on few pictures.} The 3-step chain found for made-up plastic on six held-out pictures (Richardson--Lucy, unsharp, guided DCP) scores \pnPmR~dB over all 36, below doing nothing (\pnPmN).
+\end{itemize}
+\subsection{Operations we designed from our findings}
+\textbf{Five operations} (\texttt{restore/derived.py}; each uses a constant we measured, nothing is tuned on the test pictures):
+{\footnotesize\renewcommand{\arraystretch}{1.05}\begin{longtable}{p{3.0cm}p{5.6cm}p{9.0cm}}\toprule
+Operation & Idea, from which finding & Result\\\midrule\endfirsthead
+\toprule
+Operation & Idea, from which finding & Result\\\midrule\endhead
+
+Adaptive sharpening & A deblur strong enough for the smeared part over-sharpened the crisp part (detail 1.53). Boost fine detail at each place by (detail of the crisp part) / (detail here), at most 3$\times$. & \textbf{Works.} The first operation to beat doing nothing with half the lens covered: \pnPhAsg~$\pm$~\pnPhAsse~dB, better on \pnPhAsn\ scenes, SSIM \pnPhAss\ (\pnPhAssn); on made-up half-covered plastic \pnPmhAsg~dB on \pnPmhAsn. Whole lens: \pnPwAsg~dB, SSIM \pnPwAss.\\
+Wiener with the fitted blur & Real plastic blur fitted at 0.004 of the picture; plastic is a blur plus a per-colour map, so invert both. & \textbf{Works on made-up plastic:} with a per-colour stretch \pnPmB~dB against \pnPmS\ for the best existing step. On real photos it over-sharpens ($-1.2$ and $-3.0$~dB): the real smear is not a Gaussian blur.\\
+Deblur only the smeared part & A half-covered lens needs a covered and an uncovered part ($+2.1$~dB in fit). & Safe but small: $+0.02$ (real half), $+0.22$ (made-up half), never worse than nothing on average.\\
+DCP with the calibrated glow & Giving DCP the true glow gained 2~dB; use the fitted glow 0.65. & Made-up haze: $+1.4$~dB over DCP. \textbf{Real haze: worse} (\pnHazeG\ against \pnHazeN\ for nothing): real glows differ by dataset.\\
+DCP with the milky glow colour & Milky water behaves like haze with the measured glow colour. & \textbf{Fails} on the real tank (\pnWtM~dB against \pnWtN): estimating $t$ is the problem, not the glow.\\
+\bottomrule
+\end{longtable}}
+
+\subsection{Against published methods, and better inverses}
+\textbf{Are our pipelines new?} Not as combinations: haze uses standard steps (DCP followed by a contrast step is common; Narla et al. (Evergreen 2025) combine white balance, CLAHE and DCP in another order), water is the colour-correction front end of Ancuti et al. (IEEE TIP 2018) with von Kries instead of gray-world, and adaptive sharpening is a variant of blurriness-guided unsharp masking (Ye and Ma (IEEE TIP 2018); Polesel et al. (IEEE TIP 2000) adapt the gain the other way). We re-implemented the published versions from their descriptions (simplified, not the authors' code, \texttt{restore/literature.py}) and measured the difference on the same pictures:
+\begin{center}\footnotesize\input{tables/literature_comparison.tex}\end{center}
+Our order wins on real haze by 0.2 to 0.5~dB; our white balance beats Ancuti's on made-up sea water and loses on the milky tank; our sharpening wins only where part of the picture is still crisp (that part sets its target), and loses to blur-guided or plain unsharp masking when the whole lens is covered.
+
+\textbf{Can better inverses do better?} The loss comes from estimating the glow (an error $\Delta A$ becomes $\Delta A/t$), from the hard floor $\max(t,0.1)$ that multiplies errors by up to 10, and from parts of the model left un-inverted. We built the theoretically better versions:
+\begin{center}\footnotesize\input{tables/better_inverses.tex}\end{center}
+They gain wherever the model is exact (made-up pictures, up to $+1.4$~dB) and not on real pictures: on real haze gray-world and CLAHE already absorb the glow error; on real plastic the two halves of a photograph do not share statistics and the smear is not a Gaussian blur. \textbf{On real pictures the limit is the model, not the inverse.}
 
 \section{Conclusions and limits}
 \begin{enumerate}
@@ -721,9 +849,11 @@ We tuned the settings inside the best real-picture chains on one set of pictures
 \item \textbf{Raindrops cannot be repaired by global methods,} and running methods per tile does not fix that. Nothing beat doing nothing.
 \item \textbf{For haze, local is better than global:} running histogram equalisation or DCP tile by tile gained 1 to 2 dB on real haze, best at roughly 4$\times$4 to 6$\times$6 tiles; depth is the information that matters. The best tile size differs by medium (water: colour methods like many tiles; glass: none).
 \item \textbf{Some pictures are beyond repair.} Where more than half of a synthetic picture has $t<0.0055$ (6 of 18 heavy-haze pictures), the information is gone; on real pictures the densest Dense-Haze (38 pairs) is repaired in brightness but only partly in structure, and the real tank water is not repaired at any turbidity.
+\item \textbf{Real plastic is mild, and the medium and heavy plastic presets mislead.} On our own photographs (8 scenes, plastic over half or all of the lens) none of 23 existing methods beat doing nothing with half the lens covered (our adaptive sharpening did, \pnPhAsg~dB on \pnPhAsn\ scenes), and mild unsharp masking helped with the whole lens covered (SSIM $+0.07$ on all eight scenes). Real plastic sits at our mild preset; the medium preset ranks the methods oppositely (rank correlation $-0.26$), so the stretch winning and the +8 dB derived chains on synthetic plastic do not transfer. A sheet over half the lens needs a covered/uncovered model ($+2.1$ dB in fit), which \texttt{plastic.py} now has. Running tile by tile helped CLS, Wiener, flat-field and DCP by 1 to 4 dB, hurt stretch and equalisation, and on average over 23 methods changed nothing.
+\item \textbf{Three steps are enough, and operations of our own help where the existing ones fail.} Calculated on all pictures: real haze needs three steps (\pnHazeN\ to \pnHazeC~dB; no 4th step helps), made-up water two, tank water one, raindrops none. Adaptive sharpening is the first operation to beat doing nothing on half-covered plastic; Wiener with the fitted blur plus a per-colour stretch reaches \pnPmB~dB on made-up plastic. Fixing DCP's glow at calibrated values failed on real haze and tank water.
 \item \textbf{The best possible is far above what any chain reaches, and the gap is estimation, not steps.} The true inverse is 13 to 26 dB above the chains at medium severity; its parts are the per-pixel transmission (depth), the estimate of the glow (an error $\Delta A$ becomes $\Delta A/t$) and of $t$, rounding at heavy haze, and the blur for plastic. Real pictures also ask for per-colour glow and local variation, but refining the synthetic haze that way did not make it rank the methods more like real haze. Tuning the settings inside the best chains gains 0.1 to 0.5 dB; the order of the steps matters more.
 \end{enumerate}
-\textbf{Limits.} Plastic is unchecked against real pictures, and real water is only partly checked (a tank with milky turbidity and a nearly clear reference; ocean photos without a reference; ink has no real data at all). Own captures are still to come. The haze ranking mismatch across scenes is unexplained beyond the scene argument. The subtraction method's settings were fitted on the test data's source datasets.
+\textbf{Limits.} Plastic is checked on only eight scenes from one phone, outdoors, hand-held (so the reference differs in exposure and the leaves moved), and the plastic presets were not recalibrated. Real water is only partly checked (a tank with milky turbidity and a nearly clear reference; ocean photos without a reference; ink has no real data at all). Own captures of glass fog and dirt and of stacked media are still to come. The haze ranking mismatch across scenes is unexplained beyond the scene argument. The subtraction method's settings were fitted on the test data's source datasets.
 
 \textbf{Reproducibility.} Everything is rerunnable stage by stage (\texttt{code/experiments/run\_stages.py}); a full run takes about 9 minutes on 16 CPU cores. All numbers in this report are read from \texttt{results/tables/}. Every finding and failed attempt is in \texttt{log.md}.
 

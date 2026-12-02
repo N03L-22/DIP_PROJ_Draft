@@ -1,0 +1,418 @@
+% 15-minute talk, three speakers (no speaker tags on the slides). Order: the problem and the method, what works per medium, then
+% how our approximations compare with theory and the literature. One idea per frame, no overlays.
+% Build: pdflatex slides.tex (twice). Every number is taken from results/tables/ or report/short/ (see the comment on each chart).
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,array,tabularx,tikz,pgfplots,amsmath}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\pgfplotsset{compat=1.17}
+\graphicspath{{../report/short/figures/}{../results/figures/}}
+\setbeamerfont{frametitle}{size=\large\bfseries}
+\newcommand{\SYN}{\textcolor{orange!85!black}{\textbf{[SYNTHETIC]}}}
+\newcommand{\REAL}{\textcolor{teal!80!black}{\textbf{[REAL]}}}
+\tikzset{box/.style={draw, rounded corners=3pt, align=center, minimum height=1.1cm, text width=2.6cm, inner sep=3pt, font=\small},
+         arr/.style={-{Stealth}, thick}}
+
+\title[Seeing through haze, water, glass and plastic]{Seeing Through Haze, Water, Glass and Plastic}
+\subtitle{Which classical methods restore visibility, and can made-up pictures predict real ones?\\CS7.404 Digital Image Processing, Project}
+\author[Areesh, Jacob, Harshit]{Shaik Areesh (2026909008) \and Noel Alex Jacob (2025201085) \and Sri Harshit K (2024102022)}
+\institute[IIIT Hyderabad, Monsoon 2026]{IIIT Hyderabad, Monsoon 2026\\[4pt] {\small Code: \texttt{github.com/N03L-22/DIP\_PROJ\_Draft}}}
+\date{}
+
+\begin{document}
+
+\begin{frame}\titlepage\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% PART 1: problem and method
+\begin{frame}{The question}
+\Large Can the tools of a first image-processing course undo haze, murky water, rain on glass and plastic over the lens?\normalsize
+\bigskip
+
+\begin{itemize}
+\item \textbf{Classical only:} contrast, histograms, filters, deblurring, white balance. No machine learning, no learned depth.
+\item \textbf{Baseline:} the Dark Channel Prior (DCP) of He, Sun and Tang, written from scratch.
+\item \textbf{Second question:} pictures we make by computer have an exact answer. Do they rank the methods the way real photographs do?
+\end{itemize}
+\bigskip
+{\small A hazy photo is grey and flat; rain-spotted glass gives blurry blobs; underwater turns blue-green; plastic softens and clouds.}
+\end{frame}
+
+\begin{frame}{One equation behind all four media}
+\[ I \;=\; t\,J \;+\; A\,(1-t) \qquad\Longrightarrow\qquad J \;=\; \frac{I-A}{t} + A \]
+{\small $J$ the clean scene, $I$ the picture we see, $t$ the share of light that gets through, $A$ the glow the medium adds (Koschmieder; Narasimhan and Nayar).}
+\medskip
+
+\small
+\begin{tabular}{p{1.6cm}p{6.0cm}p{5.6cm}}
+\toprule
+Medium & What it does to light & Difference from plain haze\\
+\midrule
+Haze & $t=e^{-\beta d}$ falls with distance; bright grey glow & the base case\\
+Water & a different $t$ per colour (red dies first); dark blue-green glow & per-colour $t$; a real tank is milky, like fog\\
+Glass & drops replace small patches of the scene & patches, not a smooth veil\\
+Plastic & dims, tints, \emph{blurs}: $t\kappa(h*J)+A(1-t)$ & the blur; often covers only part of the lens\\
+\bottomrule
+\end{tabular}
+\bigskip
+
+\normalsize \alert{The catch:} $t$ and $A$ are unknown. Every method has to \emph{guess} them from the spoiled picture alone.
+\end{frame}
+
+\begin{frame}{How we tested it}
+\centering
+\begin{tikzpicture}
+\node[box, fill=blue!7] (a) at (0,0) {\textbf{Model}\\the damage, one equation per medium};
+\node[box, fill=blue!7] (b) at (3.4,0) {\textbf{Make pictures}\\\SYN\ and \REAL\ pairs};
+\node[box, fill=blue!7] (c) at (6.8,0) {\textbf{Toolbox}\\DCP + about 40 classical methods};
+\node[box, fill=blue!7] (d) at (10.2,0) {\textbf{Score}\\PSNR, SSIM, colour error};
+\node[box, fill=green!10] (e) at (10.2,-2.3) {Every method on every medium};
+\node[box, fill=green!10] (f) at (6.8,-2.3) {Same ranking on made-up and real?};
+\node[box, fill=green!10] (g) at (3.4,-2.3) {Look inside: order, steps, local, limits};
+\node[box, fill=green!10] (h) at (0,-2.3) {Fill gaps: our own plastic photos};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g,g/h}{\draw[arr](\x)--(\y);}
+\draw[arr, dashed, red!60!black] (f.south) --++(0,-0.55) -| ([xshift=-0.35cm]h.west) |- (a.west);
+\node[font=\scriptsize, text=red!60!black] at (5.1,-3.85) {if they disagree: calibrate the model and test again};
+\end{tikzpicture}
+\medskip
+
+{\small \textbf{Scores:} PSNR in dB (higher is better; $+1$~dB is a small visible gain), SSIM (structure, 0 to 1). Every result is reported as the \textbf{gain over doing nothing}.}
+\end{frame}
+
+\begin{frame}{The pictures}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\SYN\ \textbf{made by us} \\
+{\small NYU indoor rooms with measured depth (24, later 90 scenes), four damage models, three strengths. The exact answer is known.}
+\medskip
+
+\REAL\ \textbf{photographed, with a clean twin}
+\small
+\begin{itemize}
+\item Haze: O-HAZE, I-HAZE, Dense-Haze, NH-HAZE, \textbf{185 pairs}
+\item Water: TUB milky tank, \textbf{120 pairs}; UIEB ocean photos (no twin)
+\item Raindrops on glass: RainDrop, \textbf{58 pairs}
+\item Plastic: no public set, so \textbf{our own}: 8 scenes, half and whole lens covered, 16 pairs, aligned with SIFT + RANSAC
+\end{itemize}
+\end{column}
+\begin{column}{0.45\textwidth}
+\centering
+\includegraphics[width=\linewidth]{plastic_photos_small.jpg}\\
+{\scriptsize \REAL\ Our plastic photographs: no plastic, half the lens, the whole lens.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The toolbox: about 40 methods, five families}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{itemize}
+\item \textbf{Tone and contrast:} stretch, histogram equalisation, specification, CLAHE, gamma
+\item \textbf{Colour:} gray-world, white-patch, von Kries, red-channel compensation
+\item \textbf{Veil removal:} DCP (plain, guided, underwater), flat-field, low-frequency subtraction, Tarel
+\item \textbf{Deblur and sharpen:} Wiener, Richardson--Lucy, CLS, unsharp mask
+\item \textbf{Combined:} Retinex, pyramid fusion, chains of 2 to 5 steps
+\end{itemize}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{DCP in one line:} in a clear outdoor picture, almost every patch has a pixel that is dark in one colour. Haze lifts that dark value, so the darkest value in a patch measures the haze there.
+\[ t \approx 1 - \min_{\text{patch}}\min_{c}\frac{I_c}{A_c} \]
+\medskip
+{\small Each method is run on the whole picture and, for comparison, tile by tile.}
+\end{column}
+\end{columns}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% PART 2: what works
+% numbers: report/short/tables/overview.tex
+\begin{frame}{What works: only haze is clearly repairable}
+\begin{columns}[c]
+\begin{column}{0.58\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=8.6cm, height=6.0cm, xbar, bar width=5pt, y dir=reverse,
+ symbolic y coords={Haze,Tank water,Raindrops,Plastic half,Plastic whole}, ytick=data,
+ xlabel={PSNR gain over doing nothing (dB)}, xmin=-10.5, xmax=3.5, grid=major, grid style={gray!25},
+ tick label style={font=\scriptsize}, label style={font=\small},
+ legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1, draw=none}]
+\addplot[black, thick, forget plot] coordinates {(0,Haze) (0,Plastic whole)};
+\addplot[fill=teal!60, draw=teal!80!black] coordinates {(2.76,Haze) (0.10,Tank water) (-0.11,Raindrops) (-0.27,Plastic half) (0.30,Plastic whole)};
+\addplot[fill=red!45, draw=red!70!black] coordinates {(1.58,Haze) (-7.22,Tank water) (-9.53,Raindrops) (-4.33,Plastic half) (-3.02,Plastic whole)};
+\legend{best single method, DCP}
+\end{axis}\end{tikzpicture}\\
+{\scriptsize \REAL\ pictures only: 185 haze, 120 tank, 58 raindrop pairs, 8 + 8 plastic scenes.}
+\end{column}
+\begin{column}{0.40\textwidth}
+\begin{itemize}
+\item \textbf{Haze:} fusion after DCP $+2.76$~dB, DCP then CLAHE $+2.61$.
+\item \textbf{Tank water, raindrops, half-covered plastic:} nothing beats doing nothing.
+\item \textbf{DCP} loses 3 to 10~dB wherever its assumption (bright glow, dark pixels) does not hold.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% numbers: report/short/tables/pipeline_numbers.tex
+\begin{frame}{Haze: three steps, then stop}
+\begin{columns}[c]
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=6.2cm, height=5.2cm, ybar, bar width=12pt,
+ symbolic x coords={hazy,+DCP,+gray-world,+CLAHE,+4th step}, xtick=data, x tick label style={font=\scriptsize, rotate=25, anchor=east},
+ ylabel={mean PSNR (dB)}, ymin=11, ymax=15.8, grid=major, grid style={gray!25}, tick label style={font=\scriptsize},
+ nodes near coords, nodes near coords style={font=\tiny}]
+\addplot[fill=teal!55, draw=teal!80!black] coordinates {(hazy,12.00) (+DCP,13.75) (+gray-world,14.27) (+CLAHE,15.15) (+4th step,15.14)};
+\end{axis}\end{tikzpicture}\\
+{\scriptsize \REAL\ 185 haze pairs. Best of 7 possible 4th steps: $-0.01$~dB.}
+\end{column}
+\begin{column}{0.56\textwidth}
+\centering
+\includegraphics[width=\linewidth]{pipeline_haze.jpg}\\
+{\scriptsize \REAL\ hazy photo, dark channel, transmission, DCP, DCP then CLAHE, fusion, local-glow subtraction, clear photo.}
+\medskip
+
+{\small DCP alone leaves a dark picture with a blue cast; the contrast step brings the brightness back.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Water and raindrops: what works on made-up pictures fails on real ones}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\includegraphics[width=0.92\linewidth]{pipeline_water.jpg}\\
+{\scriptsize Red compensation $>$ von Kries $>$ unsharp: made-up sea 13.2 to 16.3~dB, real ocean improves; milky water and the real tank (18.2 to 16.7~dB) get worse.}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textbf{Water.} Our open-sea model crowned colour correction ($+2.5$~dB). The real tank is \emph{milky scattering}, like fog: best method $+0.10$~dB, DCP $-7.2$.
+\medskip
+
+\textbf{Raindrops.} Drops \emph{replace} patches of the scene. No operation on the whole picture can bring them back: every step loses 1.3 to 3.5~dB; tiles make it worse (up to $-9$~dB, a patchwork).
+\medskip
+
+{\small Needs inpainting, outside a classical global toolbox.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Plastic, on our own photographs}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\includegraphics[width=\linewidth]{plastic_full_example.jpg}\\
+{\scriptsize \REAL\ Whole lens covered: shot, unsharp mask, best local repair, reference.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\textbf{Half the lens covered:} none of 23 existing methods beats doing nothing; a leave-one-scene-out check picks ``nothing'' every time.
+\medskip
+
+\textbf{Why:} a deblur strong enough for the smeared half over-sharpens the crisp half (detail 1.53 of the reference).
+\medskip
+
+\textbf{Our adaptive sharpening:} boost fine detail at each place by (detail of the crisp part)~/~(detail here), at most $3\times$. \alert{$+0.25$~dB, better on 6 of 8 scenes}: the first operation to beat doing nothing.
+\medskip
+
+\textbf{Whole lens:} mild unsharp masking, SSIM $+0.068$ on 8 of 8 scenes.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{The pipeline for each medium: at most three steps}
+\small
+\begin{tabular}{p{3.2cm}p{8.6cm}p{1.8cm}}
+\toprule
+Medium & Steps (score after the last useful step) & Steps\\
+\midrule
+Haze, real & guided DCP $\to$ gray-world $\to$ CLAHE: 12.00 $\to$ \textbf{15.15}~dB & 3\\
+Water, made-up sea & red compensation $\to$ von Kries: 14.08 $\to$ \textbf{16.82}~dB & 2\\
+Water, real tank & red compensation, then stop: 18.72 $\to$ \textbf{18.82}~dB & 1\\
+Raindrops, real & keep the photo: \textbf{24.02}~dB; every step loses & 0\\
+Plastic, half lens & adaptive sharpening (ours): 20.20 $\to$ \textbf{20.45}~dB & 1\\
+Plastic, whole lens & unsharp mask: 18.28 $\to$ \textbf{18.58}~dB & 1\\
+\bottomrule
+\end{tabular}
+\bigskip
+
+\begin{itemize}
+\item \textbf{Order matters more than settings:} up to 3.1~dB for the same steps; tuning inside the best chains gains only 0.1 to 0.5~dB.
+\item \textbf{Why so few steps:} the damage is a blur and a per-colour affine map, which compose into one map; it inverts in one or two steps. A 4th or 5th step never helped.
+\end{itemize}
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% PART 3: approximations against theory and literature
+% numbers: results/tables/failure_prior_check.csv (20 clear pictures per set, 15x15 patch as in He et al.)
+\begin{frame}{Does the literature's prior hold on our pictures?}
+\begin{columns}[c]
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=7.2cm, height=6.0cm, xbar, bar width=7pt, y dir=reverse,
+ symbolic y coords={O-HAZE,I-HAZE,Dense-Haze,NH-Haze,NYU indoor,Raindrop pane}, ytick=data,
+ xlabel={\% of pixels with dark channel below 0.1}, xmin=0, xmax=100, grid=major, grid style={gray!25},
+ tick label style={font=\scriptsize}, label style={font=\small}, nodes near coords, nodes near coords style={font=\tiny}]
+\addplot[fill=blue!45, draw=blue!70!black] coordinates {(45.7,O-HAZE) (51.0,I-HAZE) (40.7,Dense-Haze) (62.4,NH-Haze) (58.8,NYU indoor) (40.7,Raindrop pane)};
+\draw[red!70!black, very thick, dashed] ([yshift=10pt]axis cs:90,O-HAZE) -- ([yshift=-10pt]axis cs:90,Raindrop pane);
+\node[font=\scriptsize, text=red!70!black, align=center, fill=white, fill opacity=0.85, text opacity=1] at (axis cs:79,Dense-Haze) {He et al.\\90\%};
+\end{axis}\end{tikzpicture}\\
+{\scriptsize \REAL\ clear (haze-free) pictures, 20 per set, 15$\times$15 patch as in the paper.}
+\end{column}
+\begin{column}{0.43\textwidth}
+\textbf{Expected (He et al., 2011):} in haze-free outdoor pictures, about 90\% of dark-channel values are below 25/255 ($\approx 0.1$).
+\medskip
+
+\textbf{Measured:} 41 to 62\%. Mean dark channel 0.12 to 0.19, not near 0.
+\medskip
+
+{\small So DCP over-estimates haze on bright or colourful scenes, and the step after it must restore brightness: the reason DCP then CLAHE beats DCP alone.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% numbers: results/tables/theory_checks.csv
+\begin{frame}{Our approximations against what theory predicts}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=6.6cm, height=6.0cm, xmin=0.2, xmax=1, ymin=0.2, ymax=1,
+ xlabel={predicted by the formula}, ylabel={measured}, grid=major, grid style={gray!25},
+ tick label style={font=\scriptsize}, label style={font=\small},
+ legend style={font=\tiny, at={(0.03,0.97)}, anchor=north west, draw=none, fill=white, fill opacity=0.85}]
+\addplot[gray, dashed, domain=0.2:1] {x}; \addlegendentry{measured = predicted}
+\addplot[only marks, mark=*, blue!70!black] coordinates {(0.301,0.301) (0.259,0.259) (0.592,0.592) (0.799,0.799)}; \addlegendentry{haze, water: exact}
+\addplot[only marks, mark=triangle*, mark size=3pt, orange!85!black] coordinates {(0.47,0.561) (0.727,0.913)}; \addlegendentry{first formula}
+\addplot[only marks, mark=square*, green!50!black] coordinates {(0.553,0.561) (0.812,0.913)}; \addlegendentry{refined formula}
+\node[font=\tiny, anchor=north] at (axis cs:0.51,0.53) {haze with depth};
+\node[font=\tiny, anchor=north] at (axis cs:0.77,0.89) {raindrops};
+\end{axis}\end{tikzpicture}\\
+{\scriptsize \SYN\ spectral ratio $R(f)$ = detail kept at frequency $f$, mid-band value.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\small
+\textbf{Theory:} haze multiplies every frequency by $t$; water by $t_c$ per colour; plastic by $t\,e^{-2\pi^2\sigma^2 f^2}$; stacked media multiply.
+\medskip
+
+\textbf{Measured:} exact for uniform haze and water; plastic and stacks within 0.0007. Depth and raindrops needed a refined formula (error 0.103 $\to$ 0.029 and 0.176 $\to$ 0.097).
+\medskip
+
+\textbf{On real haze} (185 pairs) $t$ from the spectrum agrees with $t$ from a spatial fit: $r=+0.79$.
+\medskip
+
+\textbf{Glow:} our first preset assumed a bright sky glow $A=0.92$; fitted on real pairs it is \textbf{0.61 to 0.69}.
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Can made-up pictures stand in for real ones?}
+\begin{columns}[c]
+\begin{column}{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth]{agreement.png}\\
+{\scriptsize Rank agreement of the methods, made-up against real ($+1$ same order, $-1$ opposite), with resampling intervals.}
+\end{column}
+\begin{column}{0.38\textwidth}
+\footnotesize
+\begin{itemize}
+\item \textbf{Raindrops:} $+0.85$ once the model became droplets only.
+\item \textbf{Haze:} $+0.30$ to $+0.57$; $+0.81$ on the same scene. Calibration matched the picture statistics, not the ranking.
+\item \textbf{Water:} $+0.32$ open sea, $+0.45$ milky.
+\item \textbf{Plastic:} $+0.77$ at the mild preset, \alert{$-0.26$} at medium. Our earlier ``stretch wins, $+8$~dB chains'' described the model, not plastic.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% numbers: report/short/tables/literature_comparison.tex and better_inverses.tex
+\begin{frame}{Against published methods, and against better inverses}
+\begin{columns}[c]
+\begin{column}{0.50\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=7.0cm, height=5.6cm, xbar, bar width=6pt, y dir=reverse,
+ symbolic y coords={Haze vs DCP+CLAHE,Haze vs Narla 2025,Sea vs Ancuti 2018,Tank vs Ancuti 2018,Half vs Ye and Ma,Whole vs Ye and Ma},
+ ytick=data, xlabel={ours minus theirs (dB)}, xmin=-1.2, xmax=1.2, grid=major, grid style={gray!25},
+ tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[black, thick, forget plot] coordinates {(0,Haze vs DCP+CLAHE) (0,Whole vs Ye and Ma)};
+\addplot[fill=violet!45, draw=violet!80!black, error bars/.cd, x dir=both, x explicit] coordinates {
+ (0.54,Haze vs DCP+CLAHE) +- (0.05,0) (0.34,Haze vs Narla 2025) +- (0.13,0) (0.80,Sea vs Ancuti 2018) +- (0.09,0)
+ (-0.82,Tank vs Ancuti 2018) +- (0.04,0) (0.21,Half vs Ye and Ma) +- (0.11,0) (-0.16,Whole vs Ye and Ma) +- (0.13,0)};
+\end{axis}\end{tikzpicture}\\
+{\scriptsize Published methods re-implemented from their papers (simplified), same pictures.}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=7.0cm, height=4.4cm, ybar, bar width=9pt,
+ symbolic x coords={Haze 3-step,Haze 1-step,Plastic part,Plastic whole}, xtick=data,
+ x tick label style={font=\tiny, rotate=20, anchor=north east}, ymin=-3.5, ymax=2, grid=major, grid style={gray!25},
+ tick label style={font=\scriptsize}, label style={font=\small},
+ legend style={font=\tiny, at={(0.5,1.02)}, anchor=south, legend columns=-1, draw=none}]
+\addplot[fill=orange!60, draw=orange!85!black] coordinates {(Haze 3-step,0.68) (Haze 1-step,1.11) (Plastic part,1.38) (Plastic whole,0.33)};
+\addplot[fill=teal!60, draw=teal!80!black] coordinates {(Haze 3-step,-0.05) (Haze 1-step,0.32) (Plastic part,-3.03) (Plastic whole,-0.41)};
+\legend{made-up (model exact), real}
+\end{axis}\end{tikzpicture}\\
+{\scriptsize Gain in dB of the theoretically better inverse (glow per colour, regularised $t/(t^2+\varepsilon)$, fitted Wiener).}
+\medskip
+
+{\small \alert{On real pictures the limit is the model, not the inverse.}}
+\end{column}
+\end{columns}
+\end{frame}
+
+% numbers: report/short/report_short.tex, Section "Looking inside"
+\begin{frame}{How far from the best possible?}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\centering
+\begin{tikzpicture}\begin{axis}[width=7.4cm, height=5.4cm, ybar, bar width=12pt,
+ symbolic x coords={Haze,Water,Plastic}, xtick=data, ylabel={PSNR (dB)}, ymin=0, ymax=52,
+ grid=major, grid style={gray!25}, tick label style={font=\scriptsize}, label style={font=\small},
+ nodes near coords, nodes near coords style={font=\tiny},
+ legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=-1, draw=none}]
+\addplot[fill=gray!50, draw=gray!80!black] coordinates {(Haze,30.9) (Water,46.1) (Plastic,30.8)};
+\addplot[fill=teal!60, draw=teal!80!black] coordinates {(Haze,13.5) (Water,18.0) (Plastic,17.2)};
+\legend{true inverse (true $t$ and $A$), our best chain}
+\end{axis}\end{tikzpicture}\\
+{\scriptsize \SYN\ made-up pictures, where $t$ and $A$ are known.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{13 to 26~dB} separate our best chains from the true inverse.
+\medskip
+
+The ceiling formula is exact where the damage is affine: water \textbf{predicted 45.9, measured 46.1~dB}.
+\medskip
+
+The inverse multiplies every error in the glow by $1/t$: in 6 of 18 heavy made-up hazes over half the pixels have $t<0.0055$, so the information is gone.
+\medskip
+
+\alert{The limit is estimating $t$ and $A$, not the number of steps.}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Conclusions}
+\small
+\begin{tabular}{p{1.8cm}p{11.6cm}}
+\toprule
+Medium & What to do (real pictures first)\\
+\midrule
+Haze & DCP, then a contrast step (CLAHE), or fusion after DCP. Never stop at DCP alone.\\
+Water & Milky tank: do nothing, never DCP. Open-sea colour cast: red compensation, then von Kries.\\
+Raindrops & Do nothing: global methods and tiles cannot help; it needs inpainting.\\
+Plastic & Half the lens: our adaptive sharpening, else nothing. Whole lens: mild unsharp masking.\\
+\bottomrule
+\end{tabular}
+\bigskip
+
+\begin{itemize}
+\item Made-up pictures predict real rankings only where the model captures the mechanism (droplets yes, haze partly, plastic only at the mild strength).
+\item The literature's DCP prior holds on only about half of each picture here; theory predicts our made-up pictures exactly, but real damage is not uniform.
+\item \textbf{Next:} more plastic scenes and sheets, recalibrated plastic presets, own captures of glass and stacked media.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\centering\Huge Thank you\\[12pt]
+\large Questions?\\[18pt]
+\small Code, result tables and the log of findings: \texttt{github.com/N03L-22/DIP\_PROJ\_Draft}
+\end{frame}
+
+\end{document}

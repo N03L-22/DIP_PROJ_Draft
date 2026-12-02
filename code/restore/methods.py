@@ -3,7 +3,7 @@
 The experiment runner reads method names and settings from configs/<medium>.json and asks this file for the matching
 function. Adding a method means writing it once and adding one line to REGISTRY.
 """
-from restore import baselines, extra, frequency, fusion, medium_aware
+from restore import baselines, derived, extra, frequency, fusion, literature, medium_aware
 from restore.dcp import dcp_restore
 
 REGISTRY = {
@@ -55,6 +55,20 @@ REGISTRY = {
     "lowfreq_subtract":   frequency.lowfreq_subtract,                                            # subtract the slow veil, stretch
     "blind_veil":         frequency.blind_veil_inversion,                                        # J = (I - V) / t with t, V from priors
     "blind_veil_local":   lambda image, **s: frequency.blind_veil_inversion(image, local_sigma=0.1),  # the same with a veil that follows the picture
+    # --- our own designs, derived from the damage models and the calibration (derived.py)
+    "dcp_prior_glow":     derived.dcp_prior_glow,                                                # haze: DCP with the calibrated glow fixed, t estimated
+    "dcp_milky_glow":     derived.dcp_milky_glow,                                                # milky water: DCP with the measured glow colour fixed
+    "wiener_fitted":      derived.wiener_fitted,                                                 # plastic: Wiener with the blur width fitted on our photographs
+    "deblur_smeared":     derived.deblur_where_smeared,                                          # plastic over part of the lens: deblur only the smeared part
+    "adaptive_sharpen":   derived.adaptive_sharpen,                                              # boost detail only as much as it was lost, place by place
+    "dcp_tikhonov":       derived.dcp_tikhonov,                                                  # haze: per-colour glow + regularised inverse
+    "match_covered":      derived.match_covered_part,                                            # plastic, part covered: undo the per-colour map there
+    "match_then_sharpen": derived.match_then_sharpen,                                            # plastic, part covered: per-colour map, then the blur
+    "wiener_regularised": derived.wiener_regularised,                                            # plastic, whole lens: fitted width, more regularised
+    # --- published methods re-implemented for comparison (literature.py; simplified, not the authors' code)
+    "ancuti2018":         literature.ancuti2018,                                                 # underwater: compensate red, white balance, fuse two inputs
+    "blur_guided_um":     literature.blur_guided_um,                                             # sharpening gain grows with estimated blurriness
+    "polesel_aum":        literature.polesel_aum,                                                # sharpening gain grows with local detail
 }
 
 

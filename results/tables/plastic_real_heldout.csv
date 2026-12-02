@@ -1,0 +1,25 @@
+score,condition,choice_among,heldout_gain_over_none,se,scenes_improved,settings_chosen
+psnr,half,any,0.0,0.0,0,none/global
+psnr,half,global_only,0.0,0.0,0,none/global
+psnr,half,local_only,-0.103,0.07,2,cls/tiles8
+psnr,full,any,0.075,0.266,4,unsharp/global; unsharp/tiles2; unsharp/tiles4; unsharp/tiles8
+psnr,full,global_only,0.036,0.262,4,freq_laplacian/global; unsharp/global
+psnr,full,local_only,0.117,0.262,4,unsharp/tiles2; unsharp/tiles4; unsharp/tiles8
+psnr_affine,half,any,-0.684,0.269,0,fusion/global; none/global; stretch/oracle2; stretch_rgb/oracle2; stretch_rgb/tiles2
+psnr_affine,half,global_only,-0.212,0.212,0,fusion/global; none/global
+psnr_affine,half,local_only,-1.024,0.438,1,cls/tiles8; fusion/tiles2; stretch/oracle2; stretch_rgb/oracle2; stretch_rgb/tiles2
+psnr_affine,full,any,0.388,0.258,5,unsharp/global; unsharp/tiles2; unsharp/tiles4
+psnr_affine,full,global_only,0.417,0.281,3,unsharp/global
+psnr_affine,full,local_only,0.414,0.27,5,unsharp/tiles2; unsharp/tiles4
+psnr_lowpass,half,any,0.18,0.133,6,wiener/tiles8; wiener_wide/tiles2; wiener_wide/tiles4
+psnr_lowpass,half,global_only,0.303,0.139,7,wiener/global
+psnr_lowpass,half,local_only,0.18,0.133,6,wiener/tiles8; wiener_wide/tiles2; wiener_wide/tiles4
+psnr_lowpass,full,any,0.579,0.153,8,wiener_wide/tiles2; wiener_wide/tiles4
+psnr_lowpass,full,global_only,0.579,0.12,8,wiener/global
+psnr_lowpass,full,local_only,0.579,0.153,8,wiener_wide/tiles2; wiener_wide/tiles4
+ssim,half,any,-0.026,0.028,3,stretch_rgb/global; stretch_rgb/tiles2; stretch_rgb/tiles4; unsharp/tiles2
+ssim,half,global_only,-0.001,0.01,2,stretch_rgb/global; unsharp/global
+ssim,half,local_only,-0.025,0.028,3,stretch_rgb/tiles2; stretch_rgb/tiles4; unsharp/tiles2
+ssim,full,any,0.068,0.012,8,unsharp/global
+ssim,full,global_only,0.068,0.012,8,unsharp/global
+ssim,full,local_only,0.066,0.011,8,unsharp/tiles2

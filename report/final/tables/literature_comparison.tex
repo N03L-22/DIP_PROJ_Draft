@@ -1,0 +1,17 @@
+\begin{tabular}{p{3.3cm}p{7.6cm}p{3.6cm}}
+\toprule
+Pictures & Ours against & Ours minus theirs, dB (better on) \\
+\midrule
+Haze, real 185 & DCP $>$ CLAHE (common) & $+0.54\pm0.05$ (155/185) \\
+Haze, real 185 & gray-world $>$ CLAHE $>$ DCP (Narla et al. 2025 order) & $+0.34\pm0.13$ (103/185) \\
+Haze, real 185 & gray-world $>$ DCP $>$ CLAHE & $+0.18\pm0.04$ (125/185) \\
+Water, made-up 36 & red comp. $>$ gray-world (Ancuti et al. 2018 front end) & $+0.80\pm0.09$ (33/36) \\
+Water, made-up 36 & Ancuti et al. 2018 with fusion & $+2.77\pm0.22$ (36/36) \\
+Water, real tank 120 & red comp. $>$ gray-world (Ancuti front end) & $-0.82\pm0.04$ (0/120) \\
+Plastic, real half 8 & blur-guided sharpening (Ye and Ma idea) & $+0.21\pm0.11$ (6/8) \\
+Plastic, real half 8 & Polesel-style adaptive unsharp masking & $+1.77\pm0.45$ (7/8) \\
+Plastic, made-up half 12 & blur-guided sharpening & $+0.14\pm0.03$ (10/12) \\
+Plastic, real whole 8 & blur-guided sharpening & $-0.16\pm0.13$ (3/8) \\
+Plastic, made-up whole 12 & plain unsharp masking & $-0.46\pm0.03$ (0/12) \\
+\bottomrule
+\end{tabular}

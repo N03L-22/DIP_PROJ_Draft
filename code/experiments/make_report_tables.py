@@ -54,7 +54,58 @@ def method_table(name, rows, top=6):
     write_table(name, ["method", "PSNR dB", "vs none", "SSIM", r"CIEDE2000 $\downarrow$"], body, "lrrrr")
 
 
+def plastic_tables():
+    """Tables for our own plastic photographs (run_plastic_real.py, validate_plastic_model.py, check_plastic_coverage.py)."""
+    summary = read("plastic_real_summary.csv")
+    value = lambda cond, method, variant, field: float(next(r for r in summary if r["condition"] == cond and r["method"] == method and r["variant"] == variant)[field])  # noqa: E731
+    gain = lambda cond, method, variant, field="psnr": value(cond, method, variant, field) - value(cond, "none", "global", field)  # noqa: E731
+    methods = sorted((m for m in dict.fromkeys(r["method"] for r in summary) if m != "none"), key=lambda m: -gain("half", m, "global"))
+    variants = ("global", "tiles4", "tiles8")
+
+    # per method: PSNR change against doing nothing, applied globally, on 4x4 tiles and on 8x8 tiles, for both coverages
+    body = [[r"\textit{doing nothing: PSNR (dB)}"] + [f"{value(c, 'none', 'global', 'psnr'):.2f}" if v == "global" else "" for c in ("half", "full") for v in variants]]
+    body += [[tex(m)] + [f"{gain(c, m, v):+.2f}" for c in ("half", "full") for v in variants] for m in methods]
+    write_table("plastic_real_methods", ["method", "half: global", "4x4 tiles", "8x8 tiles", "full: global", "4x4 tiles", "8x8 tiles"], body, "lrrrrrr")
+
+    # leave-one-scene-out: choose the best setting on 7 scenes, score it on the 8th
+    held = read("plastic_real_heldout.csv")
+    names = {"psnr": "PSNR (dB)", "psnr_affine": "PSNR after gain and offset (dB)", "psnr_lowpass": "PSNR of blurred pictures (dB)", "ssim": "SSIM"}
+    body = []
+    for score in names:
+        cells = []
+        for condition in ("half", "full"):
+            for kind in ("any", "global_only", "local_only"):
+                r = next(x for x in held if x["score"] == score and x["condition"] == condition and x["choice_among"] == kind)
+                digits = 3 if score == "ssim" else 2
+                cells.append(f"{float(r['heldout_gain_over_none']):+.{digits}f} ({r['scenes_improved']}/8)")
+        body.append([names[score]] + cells)
+    write_table("plastic_real_heldout", ["score", "half: any setting", "global only", "local only", "full: any setting", "global only", "local only"], body, "lrrrrrr")
+
+    # signature of real against synthetic plastic, and the nested fits
+    validation = read("plastic_model_validation_summary.csv")
+    shift_or_ratio = lambda f, r: f"{float(r[f + '_mean']):{'+' if f.endswith('shift') else ''}.2f} $\\pm$ {float(r[f + '_sd']):.2f}"  # noqa: E731  (shifts are signed, ratios are not)
+    body = [[f"{r['world']} {r['group']}", r["pictures"]] + [shift_or_ratio(f, r) for f in ("dark_shift", "contrast_ratio", "brightness_shift", "sharpness_ratio")] for r in validation]
+    write_table("plastic_signature", ["pictures", "n", "dark shift", "contrast ratio", "brightness shift", "sharpness ratio"], body, "lrrrrr")
+    body = [[f"over the {r['group']} lens"] + [f"{float(r[f]):.2f}" for f in ("psnr_none", "psnr_exposure", "psnr_uniform", "psnr_two_region")] + [f"{float(r['blur_uniform']):.4f}", f"{float(r['blur_smeared_part']):.4f}"]
+            for r in validation if r["world"] == "real"]
+    write_table("plastic_model_fit", ["real photographs", "none", "exposure only", "uniform plastic model", "two-region model", "blur, uniform fit", "blur, smeared part"], body, "lrrrrrr")
+
+    # rank agreement of the methods: synthetic worlds against the real photographs
+    agreement = [r for r in read("plastic_coverage_agreement.csv") if r["real_score"] == "psnr"]
+    body = []
+    for world in dict.fromkeys(r["synthetic_world"] for r in agreement):
+        cells = []
+        for condition in ("half", "full"):
+            r = next(x for x in agreement if x["synthetic_world"] == world and x["real"] == condition)
+            cells.append(f"{float(r['spearman']):+.2f} ({float(r['spearman_low']):+.2f} to {float(r['spearman_high']):+.2f})")
+        body.append([world.replace("-", " ")] + cells + [tex(next(x for x in agreement if x["synthetic_world"] == world)["best_on_synthetic"])])
+    best_real = {c: next(x for x in agreement if x["real"] == c)["best_on_real"] for c in ("half", "full")}
+    body.append([r"\textit{best method on the real photographs}", tex(best_real["half"]), tex(best_real["full"]), ""])
+    write_table("plastic_coverage_agreement", ["synthetic plastic", "rank agreement with real half (95\\% interval)", "with real full (95\\% interval)", "best method there"], body, "lrrl")
+
+
 def main():
+    plastic_tables()
     for medium in MEDIA:
         method_table(f"matched_{medium}", read(f"{medium}_matched.csv"))
     for medium in ("haze", "glass"):
@@ -141,7 +192,8 @@ def main():
             ["RainDrop test\\_a", "real raindrops", "clean pane", str(count("manifest_glass.csv")), str(scored("glass_real.csv")), "58 (same-scene twins)"],
             ["UIEB", "real ocean photos", "none", f"{count('manifest_water.csv')} (of 890)", f"{scored('water_real.csv')} (no-reference scores)", "150 (figures)"],
             ["TUB tank", "real turbid water pairs", "least-turbid view", str(count("manifest_water_tub.csv")), str(scored("water_tub.csv")), "228 (chain tests)"],
-            ["RESIDE-SOTS outdoor", "haze made by RESIDE", "clear photo", "492", "--", "100 (outdoor-haze test)"]]
+            ["RESIDE-SOTS outdoor", "haze made by RESIDE", "clear photo", "492", "--", "100 (outdoor-haze test)"],
+            ["Own plastic photos", "real plastic over half or all of the lens", "no-plastic shot, aligned", f"{count('manifest_plastic.csv')} pairs (8 scenes x 2)", f"{count('manifest_plastic.csv')} pairs", "model fit, rank agreement"]]
     write_table("data_matrix", ["source", "kind", "reference", "available", "scored in the main comparison", "other analyses"], body, "llcrrl")
 
     rows = read("model_refinement_summary.csv")

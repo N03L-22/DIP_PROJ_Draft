@@ -43,6 +43,15 @@ check("plastic with t = 1, no blur, no tint changes nothing",
       np.allclose(plastic.apply(CLEAN, None, {"transmission": 1.0, "blur": 0.0, "tint_red": 1, "tint_green": 1, "tint_blue": 1}), CLEAN))
 yellow = plastic.apply(CLEAN, None, {"transmission": 1.0, "blur": 0.0})
 check("yellowed plastic lowers blue more than red", (yellow[..., 2].mean() / CLEAN[..., 2].mean()) < (yellow[..., 0].mean() / CLEAN[..., 0].mean()))
+# partial coverage (added with our own half-covered photographs): coverage = 1 must be the old whole-picture model, bit for bit
+whole = plastic.apply(CLEAN, None, {})
+check("plastic with coverage 1 is the whole-picture model, unchanged", np.array_equal(whole, plastic.apply(CLEAN, None, {"coverage": 1.0})))
+half = plastic.apply(CLEAN, None, {"coverage": 0.5, "edge": 0.0})
+check("plastic with coverage 0.5 leaves the right half exactly as it was", np.array_equal(half[:, 41:], CLEAN[:, 41:]))
+check("plastic with coverage 0.5 equals the whole-picture model on the left half", np.array_equal(half[:, :39], whole[:, :39]))
+soft = plastic.apply(CLEAN, None, {"coverage": 0.5, "edge": 0.3})
+check("a soft edge blends: the column at the edge lies between the covered and the clear picture",
+      np.all(np.abs(soft[:, 40] - CLEAN[:, 40]) <= np.abs(whole[:, 40] - CLEAN[:, 40]) + 1e-12))
 
 # glass: nothing switched on means clear glass; same seed gives the same glass, a new seed a different one
 clear_glass = {"veil": 0, "smudge": 0, "droplets": 0}

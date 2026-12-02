@@ -15,8 +15,8 @@ python3 -m venv .venv
 |---|---|
 | `degrade/` | `haze.py`, `water.py`, `glass.py`, `plastic.py` (one model each, same `apply(clean, depth_map, params)` shape), `stack.py` (chain them, load or save a stack as JSON), `depth.py` (ramp and layered depth), `ops.py` (blur, smooth noise, mixing) |
 | `common/` | `imageio.py` (load and save), `rng.py` (a random generator identical in Python and JavaScript), `filters.py` (Gaussian blur, FFT Gaussian, box filter, patch minimum, dark channel), `stats.py`, `datasets.py` (load picture pairs and clear scenes), `parallel.py` (run jobs on many cores within a memory budget, resumable), `rar_reader.py` (read the password-protected UIEB archive) |
-| `data_tools/` | `select_curated.py` (haze, glass, water picks), `export_nyu.py` (depth frames), `curation.py` (shared helpers) |
-| `tests/` | `test_degrade.py` (17 checks of the models), `test_restore.py` (74 checks of filters, restoration and metrics), `test_parallel.py` (11 checks of the parallel runner), `parity_check.py` (Python against `demo/synth.js`) |
+| `data_tools/` | `select_curated.py` (haze, glass, water picks), `export_nyu.py` (depth frames), `curation.py` (shared helpers), `register_plastic.py` (line up our own plastic photographs with their no-plastic reference) |
+| `tests/` | `test_degrade.py` (21 checks of the models), `test_restore.py` (82 checks of filters, restoration and metrics), `test_parallel.py` (11 checks of the parallel runner), `parity_check.py` (Python against `demo/synth.js`) |
 | `restore/` | Stage 3 restoration: `dcp.py` (Dark Channel Prior from scratch), `medium_aware.py` (UDCP, local airlight, near-global transmission), `baselines.py` (white balance, CLAHE, Retinex, homomorphic, Wiener, equalisation, gamma, stretch), `extra.py` (techniques from the course notes, deblurring, sharpening, cleanup), `fusion.py` (pyramid fusion, Tarel), `methods.py` (registry of 38 methods and `build_sequence`) |
 | `metrics/` | Stage 3b: `full_reference.py` (PSNR, SSIM, CIEDE2000), `no_reference.py` (entropy, contrast, UCIQE, dark channel, colour cast), `ranking.py` (do two experiments rank methods alike?) |
 | `experiments/` | Stages 4 to 5: one script per stage plus `run_stages.py` that runs them in order |
@@ -24,7 +24,7 @@ python3 -m venv .venv
 
 ## Commands (from the project root)
 ```bash
-.venv/bin/python code/tests/test_degrade.py        # model checks, expect 17 of 17
+.venv/bin/python code/tests/test_degrade.py        # model checks, expect 21 of 21
 .venv/bin/python code/tests/parity_check.py        # Python and the demo page agree, expect PASS (needs node)
 .venv/bin/python code/data_tools/select_curated.py # rebuild the curated haze, glass and water sets (about 1 minute)
 .venv/bin/python code/data_tools/export_nyu.py     # rebuild the 150 NYU depth frames (about 30 seconds)
@@ -59,6 +59,13 @@ DIP_PRESETS=calibrated .venv/bin/python code/experiments/run_stages.py     # run
 .venv/bin/python code/experiments/check_agreement_stability.py              # bootstrap intervals of the synthetic-against-real agreement numbers
 .venv/bin/python code/experiments/check_model_refinements.py               # nested models fitted to the real pairs (which refinements the real pictures need)
 .venv/bin/python code/experiments/tune_refined_haze.py                     # calibrate the refined haze (degrade/haze_refined.py)
+.venv/bin/python code/data_tools/register_plastic.py                       # our plastic photographs: line the no-plastic shot up with each plastic shot (about 1 minute); writes data/curated/plastic/
+.venv/bin/python code/experiments/run_plastic_real.py                      # 23 methods x 7 ways (global, tiles, regions) on the 16 real plastic pairs (about 3 minutes, resumable)
+.venv/bin/python code/experiments/validate_plastic_model.py                # synthetic plastic against the photographs: signature and nested fits
+DIP_PRESETS=calibrated .venv/bin/python code/experiments/analyse_pipeline_steps.py   # score after every step of each medium's pipeline (about 3 minutes)
+.venv/bin/python code/experiments/evaluate_designed_operations.py               # our designed operations (restore/derived.py) against the existing ones, plastic
+.venv/bin/python code/experiments/make_short_report_assets.py              # tables and figures of the 8-page short report (report/short/); then: cd report/short && pdflatex report_short.tex (twice)
+.venv/bin/python code/experiments/check_plastic_coverage.py                # does partial coverage (degrade/plastic.py coverage) make synthetic plastic rank the methods like the photographs?
 .venv/bin/python code/experiments/analyse_gap.py                           # DCP given the true glow and transmission piece by piece
 .venv/bin/python code/experiments/run_theory_chains.py                     # chains derived from the inverse equations (stretch_rgb, matched Wiener)
 .venv/bin/python code/experiments/tune_chain_params.py                     # tune the settings inside the best real-picture chains

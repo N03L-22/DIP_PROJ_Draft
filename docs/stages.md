@@ -35,7 +35,7 @@ flowchart TD
 
 | # | Stage | Deliverable (v2) | What happens | Folder | Owner |
 |---|---|---|---|---|---|
-| 1 | **Real dataset** (public sets curated; own captures still to do) | D1 | Capture haze, water, glass and plastic scenes at three severity levels each, plus a clear reference shot of each scene. Freeze the set so later work doesn't move. | `data/real/` | A |
+| 1 | **Real dataset** (public sets curated; own plastic photographs added 2026-11-21; other own captures still to do) | D1 | Capture haze, water, glass and plastic scenes at three severity levels each, plus a clear reference shot of each scene. Freeze the set so later work doesn't move. | `data/real/` | A |
 | 2 | **Synthesis** (built: `code/degrade/` and `demo/`) | D2, D3 | Write the forward models and calibrate them on a few scenes, test on held-out ones. Make *matched* synthetic images (degrade your own clear references) and *bulk* ones (from public depth maps). | `code/degrade/`, `data/synthetic/` | C |
 | 3 | **Restoration** (built: `code/restore/`, 38 methods) | D4, D5 | DCP from scratch (dark channel, atmospheric light, transmission, recovery), refinement, then medium-aware variants (UDCP, per-channel or local light, homomorphic, Wiener, Retinex, CLAHE). | `code/restore/`, `configs/` | B |
 | 3b | **Metrics** (built: `code/metrics/`) | D6 | PSNR, SSIM, CIEDE2000 from libraries; UCIQE, entropy, contrast, dark-channel histograms, model-fit residual and ranking correlation by hand. | `code/metrics/` | B |
@@ -59,6 +59,10 @@ flowchart TD
 | 4l | Chains derived from the inverse equations | `run_theory_chains.py` (`stretch_rgb` in `restore/baselines.py`) | Do chains that follow the inverse beat the earlier searches, and had they been tried? |
 | 4m | Beyond repair | `analyse_beyond_repair.py` | Which pictures have lost the information a repair needs? |
 | 6a, 6b, 2c, 7 | Earlier stages | `run_failure_analysis.py`, `run_stacked.py`, `validate_models.py`, `run_frequency_analysis.py` | Why methods fail; stacked layers; model validation; frequency-domain study |
+| 1b | Line up our own plastic photographs | `data_tools/register_plastic.py` | The phone moved between shots: can the no-plastic reference be warped onto each plastic shot? (SIFT + RANSAC: all 16 pairs, +1.6 to 7.5 dB) |
+| 2j | Plastic model against the photographs | `validate_plastic_model.py` (`degrade/plastic.py` `coverage`) | Does synthetic plastic look like the real one, and must the model be allowed to cover only part of the picture? (mild preset fits; coverage matters for half: +2.1 dB) |
+| 4n | Real plastic: which method, global or local? | `run_plastic_real.py` | 23 methods x 7 ways on the 16 aligned pairs, with scores that tolerate hand-held misalignment (nothing beats doing nothing on half; mild sharpening helps on whole; local is method-dependent, zero on average) |
+| 5c | Plastic rank agreement and the coverage setting | `check_plastic_coverage.py` | Does synthetic plastic (uniform or half-covered, mild or medium) rank the methods like the photographs? (medium: -0.26, mild: +0.77 to +0.86) |
 | 7b | Report assets | `make_report_figures.py`, `make_report_tables.py`, `make_pipeline_figures.py`, `make_water_figures.py`, `make_data_gallery.py`, `make_theory_figure.py` | Figures and tables for `report/final/report.tex` |
 
 ### What each stage assumes (the viva questions live here)
