@@ -1,0 +1,21 @@
+<section id="ceiling" class="dark">
+<p class="eyebrow">HOW FAR FROM THE BEST POSSIBLE?</p>
+<h2>13 to 26 dB separate our best chains from the true inverse</h2>
+<div class="cols" style="grid-template-columns:3fr 2fr">
+<div class="chart" style="gap:14px">
+<p class="soft" style="font-size:24px">PSNR, dB (scale 0 to 50), made-up pictures where t and A are known</p>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Haze, true inverse</p><div class="track" style="background:#22335A"><div class="bar b-grey" style="width:61.8%"></div></div><p class="val" style="color:#B9C4D6">30.9</p></div>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Haze, our best</p><div class="track" style="background:#22335A"><div class="bar" style="width:27%; background:#4FA3B3"></div></div><p class="val" style="color:#B9C4D6">13.5</p></div>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Water, true inverse</p><div class="track" style="background:#22335A"><div class="bar b-grey" style="width:92.2%"></div></div><p class="val" style="color:#B9C4D6">46.1</p></div>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Water, our best</p><div class="track" style="background:#22335A"><div class="bar" style="width:36%; background:#4FA3B3"></div></div><p class="val" style="color:#B9C4D6">18.0</p></div>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Plastic, true inverse</p><div class="track" style="background:#22335A"><div class="bar b-grey" style="width:61.6%"></div></div><p class="val" style="color:#B9C4D6">30.8</p></div>
+<div class="row1"><p class="lab" style="color:#E9EEF5">Plastic, our best</p><div class="track" style="background:#22335A"><div class="bar" style="width:34.4%; background:#4FA3B3"></div></div><p class="val" style="color:#B9C4D6">17.2</p></div>
+</div>
+<div class="col">
+<p>The ceiling formula is exact where the damage is affine: water <b>predicted 45.9, measured 46.1 dB</b>.</p>
+<p>The inverse multiplies every glow error by 1/t; in 6 of 18 heavy hazes half the pixels have t &lt; 0.0055, so the information is gone.</p>
+<p class="hi" style="font-size:36px">The limit is estimating t and A, not the number of steps.</p>
+</div>
+</div>
+<aside>The statement slide of the theory part. Even a perfect pipeline structure cannot close this gap without better estimates of t and A, which a single classical picture does not give.</aside>
+</section>

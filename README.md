@@ -13,7 +13,8 @@ our own plastic photographs.
 |---|---|
 | **Report** (main, 11 pages, plain language with the technical details) | `report/main/report.pdf` |
 | Journey report (every experiment, including the ones that did not work, 51 pages) | `report/journey/journey.pdf` |
-| **Presentation** (15 minutes, PDF; the same deck as a browser page: `slides/web/presentation.html`) | `slides/presentation.pdf` |
+| **Presentation** (19 slides, about 14 minutes; the same deck as a browser page: `slides/web/presentation.html`, rebuilt by `slides/web/build_deck.py`) | `slides/presentation.pdf` |
+| Speaker guide (script per slide with timing, three presenters) | `slides/speaker_guide.pdf` |
 | **Demo notebook on real pictures** (runs in about a minute, outputs saved) | `notebooks/project_demo.ipynb` with `samples/` |
 | Code (models, methods, metrics, experiments) and how to run everything | `code/README.md` |
 | Results (CSV tables and figures behind every number) | `results/` |

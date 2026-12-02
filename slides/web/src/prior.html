@@ -1,0 +1,23 @@
+<section id="prior">
+<p class="eyebrow">APPROXIMATIONS AGAINST THE LITERATURE</p>
+<h2>DCP’s prior holds on only about half of each clear picture</h2>
+<div class="cols" style="grid-template-columns:3fr 2fr">
+<div class="chart" style="gap:16px">
+<p class="small">% of pixels whose dark channel is below 0.1 (25/255), clear pictures, 15 × 15 patch as in the paper</p>
+<div class="row1"><p class="lab"><b>He et al. 2011</b></p><div class="track"><div class="bar b-orange" style="width:90%"></div></div><p class="val">90</p></div>
+<div class="row1"><p class="lab">NH-Haze</p><div class="track"><div class="bar b-teal" style="width:62.4%"></div></div><p class="val">62.4</p></div>
+<div class="row1"><p class="lab">NYU indoor</p><div class="track"><div class="bar b-teal" style="width:58.8%"></div></div><p class="val">58.8</p></div>
+<div class="row1"><p class="lab">I-HAZE</p><div class="track"><div class="bar b-teal" style="width:51%"></div></div><p class="val">51.0</p></div>
+<div class="row1"><p class="lab">O-HAZE</p><div class="track"><div class="bar b-teal" style="width:45.7%"></div></div><p class="val">45.7</p></div>
+<div class="row1"><p class="lab">Dense-Haze</p><div class="track"><div class="bar b-teal" style="width:40.7%"></div></div><p class="val">40.7</p></div>
+<div class="row1"><p class="lab">Raindrop pane</p><div class="track"><div class="bar b-teal" style="width:40.7%"></div></div><p class="val">40.7</p></div>
+<p class="small">20 clear pictures per set</p>
+</div>
+<div class="col">
+<p><b>Expected:</b> in haze-free outdoor pictures about 90% of dark-channel values are below 25/255.</p>
+<p><b>Measured:</b> 41 to 62%; mean dark channel 0.12 to 0.19, not near 0.</p>
+<p class="hi">So DCP over-estimates haze on bright or colourful scenes, and the step after it must restore brightness: why DCP then CLAHE beats DCP alone.</p>
+</div>
+</div>
+<aside>This is the clearest gap between a literature assumption and our data. Same patch size as the paper, so the comparison is fair.</aside>
+</section>

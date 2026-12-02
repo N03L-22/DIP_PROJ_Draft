@@ -1,7 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Seeing Through Haze, Water, Glass and Plastic</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
-<style>:root {
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seeing Through Haze, Water, Glass and Plastic</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><style>:root {
   --dark: #14213D;
   --light: #F6F4EF;
   --paper: #FFFDF8;
@@ -97,53 +94,47 @@ tr.head { background: #E6E1D5; }
 .rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
 
 html,body{margin:0;background:#E9E6DE}
-section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;margin:0 auto;padding:110px 128px 150px;gap:30px}
+section{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;margin:0 auto;padding:96px 128px 112px;gap:26px}
+section::after{bottom:34px}
 #cover,#thanks{background:#EAF2F1}
 #ceiling{background:#F3ECE3}
-.plain{margin-top:auto;background:#EAF2F1;border-left:8px solid var(--teal);border-radius:10px;padding:18px 28px}
+.plain{margin-top:auto;background:#EAF2F1;border-left:8px solid var(--teal);border-radius:10px;padding:16px 26px}
 .plain p{font-size:28px;line-height:1.4;color:#1F2937}
 #ceiling .plain{background:#FBEFE4;border-left-color:var(--orange)}
 table{border-collapse:collapse;font-size:28px}
 th{background:#E6E1D5;font-weight:600;text-align:left;padding:12px 18px;border-bottom:2px solid #B9B2A2}
 td{padding:11px 18px;border-bottom:1px solid #DDD7CA;vertical-align:top}
 tr:nth-child(even) td{background:#FBFAF6}
-.row .lab.sub,.row1 .lab.sub{font-size:22px;color:var(--soft);padding-left:24px}
-.row,.row1{min-height:40px}
+.row .lab.sub{font-size:22px;color:var(--soft);padding-left:24px}
 .withaxis::after{content:'\2190  worse than doing nothing   |   better \2192';font-size:22px;color:var(--soft);text-align:center;margin-top:6px}
-#prior .withaxis::after,#haze .withaxis::after,#ceiling .withaxis::after{content:''}
-#equation h2{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:24px 32px;font-size:56px;text-align:center}
-.screen section{display:none;position:absolute;left:50%;top:50%}
-.screen section.on{display:flex}
-@media print{@page{size:1920px 1080px;margin:0} body{background:none} section{break-after:page;display:flex!important;position:relative!important;transform:none!important;left:0!important;top:0!important} .rise{animation:none!important}}
-
-section{padding:100px 128px 120px}
-section::after{bottom:36px}
-.pflow{display:flex;align-items:stretch;gap:0}
+#equation h2{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:22px 32px;font-size:56px;text-align:center}
+.pflow{display:flex;align-items:stretch}
 .pbox{flex:1;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-.pbox.good{background:#DCEFE3;border-color:#4E9A6B}
-.pbox.bad{background:#F8E1DC;border-color:#C0634F}
-.pbox.ours{background:#ECE6F7;border-color:#6B58B0;border-width:3px}
-.pbox.note{border-style:dashed;border-color:#9A948A}
-.pt{font-size:26px;font-weight:600;color:var(--dark);line-height:1.2}
-.ps{font-size:22px;color:var(--soft);line-height:1.25}
-.parrow{display:flex;align-items:center;justify-content:center;width:48px;flex:none}
-.parrow p{font-size:36px;color:var(--teal);font-weight:600}
-.pdown{display:flex;justify-content:flex-end;padding-right:12%}
-.pdown p{font-size:36px;color:var(--teal);font-weight:600;line-height:1}
-.pgrid{display:flex;flex-direction:column;gap:12px}
-.prow{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:stretch}
-.plab{display:flex;flex-direction:column;justify-content:center}
-#method .pflow .pbox{min-height:110px}
-#pipelines .pbox{flex:0 0 250px;padding:8px 14px}
-#pipelines .pgrid{gap:10px}
-#pipelines .parrow{width:34px}
-#pipelines{gap:22px}
-#pictures img{height:470px!important}
-#water img{height:470px!important}
-#plastic img{height:440px!important}
-#layers img{height:420px!important}
-#haze img{height:440px!important}
-#agreement img{height:470px!important}
+.pbox.good{background:#DCEFE3;border-color:#4E9A6B}.pbox.bad{background:#F8E1DC;border-color:#C0634F}
+.pbox.ours{background:#ECE6F7;border-color:#6B58B0;border-width:3px}.pbox.note{border-style:dashed;border-color:#9A948A}
+.pt{font-size:26px;font-weight:600;color:var(--dark);line-height:1.2}.ps{font-size:22px;color:var(--soft);line-height:1.25}
+.parrow{display:flex;align-items:center;justify-content:center;width:44px;flex:none}.parrow p{font-size:36px;color:var(--teal);font-weight:600}
+.pdown{display:flex;justify-content:flex-end;padding-right:12%}.pdown p{font-size:36px;color:var(--teal);font-weight:600;line-height:1}
+#method .pbox{min-height:110px}
+.pgrid{display:flex;flex-direction:column;gap:10px}
+.prow{display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:stretch}.plab{display:flex;flex-direction:column;justify-content:center}
+#pipelines .pbox{flex:0 0 250px;padding:8px 14px}#pipelines .parrow{width:34px}#pipelines{gap:20px}
+.barow{display:flex;gap:28px;justify-content:center;align-items:flex-start}
+.bafig{display:flex;flex-direction:column;gap:6px;align-items:center}
+.bafig img{max-height:470px;max-width:1664px;border-radius:10px;border:2px solid var(--line)}
+#layers .bafig img{max-height:430px;max-width:810px}
+#water .barow{flex-direction:column;align-items:center;gap:6px}
+#water .bafig{flex-direction:row;gap:18px;align-items:center}
+#water .bafig img{max-height:262px}
+#water .cap{width:300px}
+.cap{font-size:22px;color:var(--soft)}
+.mcards{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;margin-top:auto}
+.mcard{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:14px 20px}
+.mcard.res{background:#EAF2F1;border-color:#A9CFC9}
+.mh{font-size:22px;font-weight:600;color:var(--teal);letter-spacing:1px}
+.mt{font-size:25px;line-height:1.35;color:#1F2937}
+.screen section{display:none;position:absolute;left:50%;top:50%}.screen section.on{display:flex}
+@media print{@page{size:1920px 1080px;margin:0} body{background:none} section{break-after:page;display:flex!important;position:relative!important;transform:none!important;left:0!important;top:0!important} .rise{animation:none!important}}
 </style></head><body>
 <section id="cover" style="justify-content:center; gap:48px">
 <p class="eyebrow">CS7.404 DIGITAL IMAGE PROCESSING · PROJECT · IIIT HYDERABAD, MONSOON 2026</p>
@@ -180,17 +171,16 @@ section::after{bottom:36px}
 </table>
 <p class="lead"><span class="hi">The catch:</span> t and A are unknown. Every method has to guess them from the spoiled picture alone.</p>
 
-<div class="plain"><p><b>In plain words.</b> Every medium does two things: it lets only part of the light through (t) and adds its own glow (A). Undoing it is easy if you know t and A; the hard part is guessing them from one photo.</p></div>
+<div class="plain"><p><b>In plain words.</b> Every medium lets only part of the light through (t) and adds its own glow (A). Undoing it is easy if you know t and A; the hard part is guessing them from one photo.</p></div>
 </section>
 
-<section id="method">
-<p class="eyebrow">HOW WE TESTED IT</p>
-<h2>Model, make pictures, run every method, then compare made-up with real</h2>
-<div class="pflow"><div class="pbox "><p class="pt">Model the damage</p><p class="ps">one equation per medium</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Make pictures</p><p class="ps">made-up pairs + real photo pairs</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Toolbox</p><p class="ps">DCP + about 40 classical methods</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Score</p><p class="ps">PSNR, SSIM; gain over doing nothing</p></div></div>
+<section id="method"><p class="eyebrow">HOW WE TESTED IT</p>
+<h2>Model the damage, try every method, check on real photographs</h2>
+<div class="pflow"><div class="pbox "><p class="pt">Model the damage</p><p class="ps">one equation per medium</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Make pictures</p><p class="ps">made-up pairs + real photo pairs</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">About 40 methods</p><p class="ps">contrast, colour, veil removal, deblur; DCP is the baseline</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Score</p><p class="ps">PSNR (dB), SSIM; gain over doing nothing</p></div></div>
 <div class="pdown"><p>↓</p></div>
 <div class="pflow"><div class="pbox good"><p class="pt">Every method, every medium</p><p class="ps">whole picture and tile by tile</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Same ranking?</p><p class="ps">made-up against real</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Look inside</p><p class="ps">order, steps, theory limits</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Fill the gaps</p><p class="ps">our own plastic photographs</p></div></div>
 <div class="loop"><p style="font-size:28px">↺ <b>The loop that drove the work:</b> when made-up and real pictures disagreed, we changed the made-up model and tested again.</p></div>
-<div class="plain"><p><b>In plain words.</b> We made the damage on the computer (so we know the right answer), tested about 40 repair methods, and kept checking against real photos. When the two disagreed, we fixed the computer model.</p></div>
+<div class="plain"><p><b>In plain words.</b> We made the damage on the computer (so we know the right answer), tested about 40 repair methods, and kept checking against real photos.</p></div>
 </section>
 <section id="pictures">
 <p class="eyebrow">THE PICTURES</p>
@@ -212,30 +202,7 @@ section::after{bottom:36px}
 </div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> Real photo pairs (spoiled and clean) are the judge. For plastic no such set existed, so we took our own: 8 outdoor scenes and 4 sheets indoors.</p></div>
-</section>
-
-<section id="toolbox">
-<p class="eyebrow">THE TOOLBOX</p>
-<h2>About 40 methods in five families</h2>
-<div class="cols-wide">
-<div class="col">
-<ul>
-<li><b>Tone and contrast:</b> stretch, histogram equalisation and specification, CLAHE, gamma</li>
-<li><b>Colour:</b> gray-world, white-patch, von Kries, red-channel compensation</li>
-<li><b>Veil removal:</b> DCP (plain, guided, underwater), flat-field, Tarel</li>
-<li><b>Deblur and sharpen:</b> Wiener, Richardson–Lucy, CLS, unsharp mask</li>
-<li><b>Combined:</b> Retinex, pyramid fusion, chains of 2 to 5 steps</li>
-</ul>
-</div>
-<div class="card" style="align-self:flex-start">
-<p class="tit">DCP in one line</p>
-<p style="font-size:28px">In a clear outdoor picture almost every patch has a pixel that is dark in one colour. Haze lifts that dark value, so the darkest value in a patch measures the haze there:</p>
-<p style="font-size:32px; font-weight:600; color:var(--teal)">t ≈ 1 − min over patch, colour of I/A</p>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> Five families of classical tools. DCP is the standard haze remover and our baseline: it assumes a clear picture always has some very dark pixels.</p></div>
+<div class="plain"><p><b>In plain words.</b> Real photo pairs (spoiled and clean) are the judge. For plastic no such set existed, so we took our own.</p></div>
 </section>
 
 <section id="results">
@@ -262,100 +229,22 @@ section::after{bottom:36px}
 </div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> Bars to the right of the line make the picture better than leaving it alone; bars to the left make it worse. Only haze really improves, and DCP hurts every medium except haze.</p></div>
+<div class="plain"><p><b>In plain words.</b> Right of the line = better than leaving the picture alone; left = worse. Only haze really improves, and DCP hurts every medium except haze.</p></div>
 </section>
 
-<section id="haze">
-<p class="eyebrow">HAZE · 185 REAL PAIRS</p>
-<h2>Three steps, then stop</h2>
-<div class="cols" style="grid-template-columns:2fr 3fr">
-<div class="chart withaxis" style="gap:18px">
-<p class="small">mean PSNR after each step, dB (axis from 11 to 16)</p>
-<div class="row1"><p class="lab">Hazy photo</p><div class="track"><div class="bar b-grey" style="width:20%"></div></div><p class="val">12.00</p></div>
-<div class="row1"><p class="lab">+ guided DCP</p><div class="track"><div class="bar b-teal" style="width:55%"></div></div><p class="val">13.75</p></div>
-<div class="row1"><p class="lab">+ gray-world</p><div class="track"><div class="bar b-teal" style="width:65.4%"></div></div><p class="val">14.27</p></div>
-<div class="row1"><p class="lab">+ CLAHE</p><div class="track"><div class="bar b-teal" style="width:83%"></div></div><p class="val">15.15</p></div>
-<div class="row1"><p class="lab">best 4th step of 7</p><div class="track"><div class="bar b-grey" style="width:82.8%"></div></div><p class="val">15.14</p></div>
-<p style="font-size:28px">DCP alone leaves a dark picture with a blue cast; the contrast step brings the brightness back.</p>
-</div>
-<div class="col">
-<img class="figure" src="img/pipeline_haze.jpg" alt="Real haze step by step: hazy photo, dark channel, transmission, DCP, DCP then CLAHE, fusion, local-glow subtraction, clear photo" style="height:520px">
-<p class="small">Hazy photo · dark channel · transmission · DCP · DCP then CLAHE · fusion · local-glow subtraction · clear photo</p>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> Each step adds a little: DCP removes the fog, gray-world fixes the colour cast, CLAHE brings back contrast. A fourth step adds nothing.</p></div>
-</section>
-
-<section id="water">
-<p class="eyebrow">WATER AND RAINDROPS</p>
-<h2>What works on made-up pictures fails on the real ones</h2>
-<div class="cols" style="grid-template-columns:2fr 3fr">
-<div class="col">
-<img class="figure" src="img/pipeline_water.jpg" alt="The chain red compensation, von Kries, unsharp on four kinds of water" style="height:560px">
-<p class="small">Red compensation › von Kries › unsharp on four kinds of water</p>
-</div>
-<div class="col" style="gap:32px">
-<div class="card"><p class="tit">Water</p><p style="font-size:28px">Our open-sea model crowned colour correction (+2.5 dB). The real tank is <i>milky scattering</i>, like fog: best method +0.10 dB, DCP −7.2 dB.</p></div>
-<div class="card"><p class="tit">Raindrops</p><p style="font-size:28px">Drops <i>replace</i> patches of the scene. Every global step loses 1.3 to 3.5 dB; tile by tile is worse (up to −9 dB, a patchwork).</p></div>
-<p class="soft" style="font-size:28px">Raindrops need inpainting, outside a classical global toolbox.</p>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> The computer-made water was the wrong kind of water. Real tank water is milky like fog, and drops on glass hide parts of the scene: no global filter can bring those back.</p></div>
-</section>
-
-<section id="plastic">
-<p class="eyebrow">PLASTIC · OUR OUTDOOR PHOTOGRAPHS · 8 SCENES</p>
-<h2>Half the lens covered: only our adaptive sharpening beats doing nothing</h2>
-<div class="cols" style="grid-template-columns:1fr 1fr">
-<div class="col">
-<img class="figure" src="img/plastic_full_example.jpg" alt="Whole lens covered: shot, unsharp mask, best local repair, reference" style="height:500px">
-<p class="small">Whole lens covered: shot · unsharp mask · best local repair · reference</p>
-</div>
-<div class="col" style="gap:22px">
-<p style="font-size:28px"><b>Half the lens:</b> none of 23 existing methods beats doing nothing; a leave-one-scene-out check picks “nothing” every time.</p>
-<p style="font-size:28px"><b>Why:</b> a deblur strong enough for the smeared half over-sharpens the crisp half (1.53 × the reference’s detail).</p>
-<p style="font-size:28px"><b>Our adaptive sharpening</b> boosts fine detail by (crisp detail) ÷ (local detail), at most 3×: <span class="hi">+0.25 dB, better on 6 of 8 scenes.</span></p>
-<p style="font-size:28px"><b>Whole lens:</b> mild unsharp masking, SSIM +0.068 on 8 of 8 scenes.</p>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> Half-covered lens: one side is blurred, the other sharp. Ordinary sharpening ruins the sharp side, so we sharpen each place only as much as it lost.</p></div>
-</section>
-
-<section id="layers">
-<p class="eyebrow">PLASTIC · NEW INDOOR PHOTOGRAPHS · 4 SHEETS, 1 OR 2 LAYERS</p>
-<h2>More layers, more smear: the same two steps still help</h2>
-<div class="cols" style="grid-template-columns:3fr 2fr">
-<div class="col">
-<img class="figure" src="img/plastic_layers_two.jpg" alt="Layer photographs: shot, best existing method, adaptive sharpening, aligned reference" style="height:560px">
-<p class="small">Shot · best existing method · adaptive sharpening (ours) · aligned reference</p>
-</div>
-<div class="col" style="gap:20px">
-<div class="cards" style="grid-template-columns:1fr 1fr">
-<div class="card"><p class="num">+1.06</p><p class="lab">unsharp, 1 layer (3/3 pairs)</p></div>
-<div class="card"><p class="num">+0.84</p><p class="lab">unsharp, 2 layers (2/2 pairs)</p></div>
-<div class="card"><p class="num">+0.23</p><p class="lab">adaptive sharpening, 1 layer (3/3)</p></div>
-<div class="card"><p class="num">+0.15</p><p class="lab">adaptive sharpening, 2 layers (2/2)</p></div>
-</div>
-<p class="small">dB over doing nothing. 5 of 7 shots aligned; two were too smeared for SIFT (one 2-layer shot was aligned through its 1-layer shot).</p>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> A second, independent set of photos. The same two steps still help, and more layers simply mean more blur.</p></div>
-</section>
-
-<section id="pipelines">
-<p class="eyebrow">THE PIPELINE FOR EACH MEDIUM · MEAN PSNR AFTER EVERY STEP</p>
-<h2>Never more than three steps</h2>
-<div class="pgrid">
+<section id="haze"><p class="eyebrow">MEDIUM 1 · HAZE AND FOG</p><h2>Haze: the one medium we can clearly repair</h2><div class="barow"><div class="bafig"><img src="img/ba_haze.jpg" alt="Real fog (NH-HAZE): before, after our 3-step pipeline, reference"><p class="cap">Real fog (NH-HAZE): before, after our 3-step pipeline, reference</p></div></div><div class="mcards"><div class="mcard"><p class="mh">What it does to light</p><p class="mt">Light fades with distance, t = e<sup>−βd</sup>, and a bright grey glow A is added. Far objects look grey and flat.</p></div><div class="mcard"><p class="mh">Our data</p><p class="mt">185 real pairs: O-HAZE, I-HAZE, Dense-Haze, NH-HAZE (fog machine; same scene with and without fog).</p></div><div class="mcard res"><p class="mh">Result on real pictures</p><p class="mt">DCP → gray-world → CLAHE: <b>12.00 → 15.15 dB</b> on average. DCP alone +1.75 dB but leaves it dark and blue; a 4th step never helps.</p></div></div></section>
+<section id="water"><p class="eyebrow">MEDIUM 2 · MURKY WATER</p><h2>Water: fixed when made up, not when real</h2><div class="barow"><div class="bafig"><img src="img/ba_water_madeup.jpg" alt="Made-up sea water: colour correction works"><p class="cap">Made-up sea water: colour correction works</p></div><div class="bafig"><img src="img/ba_water_tank.jpg" alt="Real milky tank: DCP makes it worse"><p class="cap">Real milky tank: DCP makes it worse</p></div></div><div class="mcards"><div class="mcard"><p class="mh">What it does to light</p><p class="mt">Each colour fades at its own rate (red first), giving a blue-green cast. Milk in a tank scatters light instead, like fog.</p></div><div class="mcard"><p class="mh">Our data</p><p class="mt">36 made-up sea pictures; 120 real tank pairs (TUB: milk added step by step, camera fixed).</p></div><div class="mcard res"><p class="mh">Result on real pictures</p><p class="mt">Made-up: red compensation → von Kries <b>+2.7 dB</b>. Real tank: best method only <b>+0.10 dB</b>, DCP <b>−7.2 dB</b>. Do nothing.</p></div></div></section>
+<section id="raindrops"><p class="eyebrow">MEDIUM 3 · RAIN ON GLASS</p><h2>Raindrops: every global filter makes it worse</h2><div class="barow"><div class="bafig"><img src="img/ba_raindrops.jpg" alt="Real raindrops: before, flat-field then unsharp, reference"><p class="cap">Real raindrops: before, flat-field then unsharp, reference</p></div></div><div class="mcards"><div class="mcard"><p class="mh">What it does to light</p><p class="mt">Each drop acts like a tiny lens and <i>replaces</i> a small patch of the scene. The rest of the picture is almost unchanged.</p></div><div class="mcard"><p class="mh">Our data</p><p class="mt">58 real pairs (RainDrop dataset: the same pane with and without drops).</p></div><div class="mcard res"><p class="mh">Result on real pictures</p><p class="mt">Every step loses <b>1.3 to 3.5 dB</b>; working tile by tile is worse (up to −9 dB). Keep the photo; it needs inpainting.</p></div></div></section>
+<section id="plastic"><p class="eyebrow">MEDIUM 4 · PLASTIC OVER THE LENS, PART COVERED</p><h2>Half the lens covered: our adaptive sharpening is the only step that helps</h2><div class="barow"><div class="bafig"><img src="img/ba_plastic_half.jpg" alt="Our photo, plastic over half the lens: before, adaptive sharpening, aligned reference"><p class="cap">Our photo, plastic over half the lens: before, adaptive sharpening, aligned reference</p></div></div><div class="mcards"><div class="mcard"><p class="mh">What it does to light</p><p class="mt">Dims, tints and <b>blurs</b>: I = t·κ·(h ∗ J) + A(1−t). Here only part of the picture is behind the sheet.</p></div><div class="mcard"><p class="mh">Our data</p><p class="mt">Our own: 8 outdoor scenes, phone held by hand; reference aligned with SIFT + RANSAC. No public set exists.</p></div><div class="mcard res"><p class="mh">Result on real pictures</p><p class="mt">None of 23 existing methods beats doing nothing. Ours sharpens each place only as much as it lost: <b>+0.25 dB, 6 of 8 scenes</b> (+1.4 here).</p></div></div></section>
+<section id="layers"><p class="eyebrow">MEDIUM 4 · PLASTIC OVER THE WHOLE LENS, 1 OR 2 LAYERS</p><h2>Whole lens or stacked sheets: plain unsharp masking works</h2><div class="barow"><div class="bafig"><img src="img/ba_plastic_whole.jpg" alt="Whole lens covered (outdoor)"><p class="cap">Whole lens covered (outdoor)</p></div><div class="bafig"><img src="img/ba_plastic_layers.jpg" alt="Two layers of sheet (indoor)"><p class="cap">Two layers of sheet (indoor)</p></div></div><div class="mcards"><div class="mcard"><p class="mh">What it does to light</p><p class="mt">The blur is everywhere, so one sharpening strength suits the whole picture. A second layer roughly doubles the blur.</p></div><div class="mcard"><p class="mh">Our data</p><p class="mt">8 outdoor scenes (whole lens) + a new indoor set: 4 plastic sheets, 1 or 2 layers (5 of 7 shots aligned).</p></div><div class="mcard res"><p class="mh">Result on real pictures</p><p class="mt">Unsharp mask: <b>+0.30</b> whole lens, <b>+1.06</b> one layer, <b>+0.84 dB</b> two layers; our adaptive sharpening also gains on every pair.</p></div></div></section>
+<section id="pipelines"><p class="eyebrow">THE PIPELINE FOR EACH MEDIUM · MEAN PSNR AFTER EVERY STEP</p>
+<h2>Never more than three steps</h2><div class="pgrid">
 <div class="prow"><div class="plab"><p class="pt">Haze</p><p class="ps">real, 185 pairs</p></div><div class="pflow"><div class="pbox "><p class="pt">Hazy photo</p><p class="ps">12.00 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Guided DCP</p><p class="ps">13.75</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Gray-world</p><p class="ps">14.27</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">CLAHE</p><p class="ps"><b>15.15 dB</b></p></div><div class="parrow"><p>→</p></div><div class="pbox note"><p class="pt">4th step?</p><p class="ps">none of 7 helps</p></div></div></div>
 <div class="prow"><div class="plab"><p class="pt">Water</p><p class="ps">made-up sea, 36</p></div><div class="pflow"><div class="pbox "><p class="pt">Blue-green picture</p><p class="ps">14.08 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox "><p class="pt">Red compensation</p><p class="ps">15.21</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">von Kries</p><p class="ps"><b>16.82 dB</b></p></div><div class="parrow"><p>→</p></div><div class="pbox note"><p class="pt">Unsharp (optional)</p><p class="ps">16.92</p></div></div></div>
 <div class="prow"><div class="plab"><p class="pt">Water</p><p class="ps">real tank, 120</p></div><div class="pflow"><div class="pbox "><p class="pt">Milky tank photo</p><p class="ps">18.72 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Red compensation</p><p class="ps"><b>18.82</b>, then stop</p></div><div class="parrow"><p>→</p></div><div class="pbox bad"><p class="pt">von Kries</p><p class="ps">16.53: worse</p></div></div></div>
 <div class="prow"><div class="plab"><p class="pt">Raindrops</p><p class="ps">real, 58 pairs</p></div><div class="pflow"><div class="pbox good"><p class="pt">Raindrop photo: keep it</p><p class="ps"><b>24.02 dB</b></p></div><div class="parrow"><p>→</p></div><div class="pbox bad"><p class="pt">Flat-field</p><p class="ps">20.49</p></div><div class="parrow"><p>→</p></div><div class="pbox bad"><p class="pt">Unsharp</p><p class="ps">19.18</p></div><div class="parrow"><p>→</p></div><div class="pbox bad"><p class="pt">Stretch</p><p class="ps">17.50</p></div></div></div>
-<div class="prow"><div class="plab"><p class="pt">Plastic</p><p class="ps">half lens, 8</p></div><div class="pflow"><div class="pbox "><p class="pt">Half covered</p><p class="ps">20.20 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox ours"><p class="pt">Adaptive sharpening (ours)</p><p class="ps"><b>20.45 dB</b>, 6 of 8</p></div></div></div>
-<div class="prow"><div class="plab"><p class="pt">Plastic</p><p class="ps">whole lens / layers</p></div><div class="pflow"><div class="pbox "><p class="pt">Whole lens covered</p><p class="ps">18.28 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Unsharp mask</p><p class="ps"><b>18.58</b>; 1 layer +1.06; 2 layers +0.84</p></div></div></div>
+<div class="prow"><div class="plab"><p class="pt">Plastic</p><p class="ps">part covered, 8</p></div><div class="pflow"><div class="pbox "><p class="pt">Half covered</p><p class="ps">20.20 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox ours"><p class="pt">Adaptive sharpening (ours)</p><p class="ps"><b>20.45 dB</b>, 6 of 8</p></div></div></div>
+<div class="prow"><div class="plab"><p class="pt">Plastic</p><p class="ps">whole lens / layers</p></div><div class="pflow"><div class="pbox "><p class="pt">Whole lens covered</p><p class="ps">18.28 dB</p></div><div class="parrow"><p>→</p></div><div class="pbox good"><p class="pt">Unsharp mask</p><p class="ps"><b>18.58</b>; layers +1.06, +0.84</p></div></div></div>
 </div>
 <div class="legend"><div class="key"><div class="swatch" style="background:#DCEFE3;border:2px solid #4E9A6B"></div><p class="small">where to stop</p></div><div class="key"><div class="swatch" style="background:#F8E1DC;border:2px solid #C0634F"></div><p class="small">makes it worse</p></div><div class="key"><div class="swatch" style="background:#ECE6F7;border:2px solid #6B58B0"></div><p class="small">our own operation</p></div><div class="key"><div class="swatch" style="background:#FFFDF8;border:2px dashed #9A948A"></div><p class="small">optional / checked</p></div></div>
 <div class="plain"><p><b>In plain words.</b> One to three steps per medium, never more; the order of the steps matters more than their settings.</p></div>
@@ -364,7 +253,7 @@ section::after{bottom:36px}
 <p class="eyebrow">APPROXIMATIONS AGAINST THE LITERATURE</p>
 <h2>DCP’s prior holds on only about half of each clear picture</h2>
 <div class="cols" style="grid-template-columns:3fr 2fr">
-<div class="chart withaxis" style="gap:16px">
+<div class="chart" style="gap:16px">
 <p class="small">% of pixels whose dark channel is below 0.1 (25/255), clear pictures, 15 × 15 patch as in the paper</p>
 <div class="row1"><p class="lab"><b>He et al. 2011</b></p><div class="track"><div class="bar b-orange" style="width:90%"></div></div><p class="val">90</p></div>
 <div class="row1"><p class="lab">NH-Haze</p><div class="track"><div class="bar b-teal" style="width:62.4%"></div></div><p class="val">62.4</p></div>
@@ -382,7 +271,7 @@ section::after{bottom:36px}
 </div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> The literature says clear photos are almost all dark in the dark channel (90%). Ours are only about half, so DCP sees fog that is not there and darkens the picture.</p></div>
+<div class="plain"><p><b>In plain words.</b> The literature says clear photos are almost all dark in the dark channel (90%). Ours are only about half, so DCP sees fog that is not there.</p></div>
 </section>
 
 <section id="theory">
@@ -399,7 +288,7 @@ section::after{bottom:36px}
 <tr><td>Haze glow A on real pairs</td><td>0.92 first preset</td><td>0.61 to 0.69</td><td>recalibrated</td></tr>
 </table>
 
-<div class="plain"><p><b>In plain words.</b> Where our equations are exactly right (computer-made pictures) the theory predicts the measurements perfectly. On real pictures it is close but needs small corrections.</p></div>
+<div class="plain"><p><b>In plain words.</b> Where our equations are exactly right (computer-made pictures), theory predicts the measurements perfectly; on real ones it needs small corrections.</p></div>
 </section>
 
 <section id="generalise">
@@ -412,7 +301,7 @@ section::after{bottom:36px}
 <div class="card"><p class="tit">Ranking</p><p class="lab">Mild preset vs real: +0.77 half, +0.86 whole, +0.82 one layer, +0.75 two layers. The medium preset is wrong everywhere.</p></div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> Our plastic model picks the right repair method for both kinds of photo when set to mild strength. What it misses: real plastic lets some light through completely unblurred.</p></div>
+<div class="plain"><p><b>In plain words.</b> Set to mild strength, our plastic model picks the right repair for both kinds of photo. It misses one thing: real plastic lets some light through unblurred.</p></div>
 </section>
 
 <section id="agreement">
@@ -431,44 +320,14 @@ section::after{bottom:36px}
 </div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> Computer-made pictures are a good stand-in only when they copy the real mechanism (drops that hide patches, a mild blur). Matching average brightness or contrast is not enough.</p></div>
-</section>
-
-<section id="literature">
-<p class="eyebrow">AGAINST PUBLISHED METHODS AND BETTER INVERSES</p>
-<h2>On real pictures the limit is the model, not the inverse</h2>
-<div class="cols" style="grid-template-columns:1fr 1fr; gap:72px">
-<div class="chart withaxis">
-<p class="small">ours minus the published method, dB (scale ±1.2), re-implemented from the papers, same pictures</p>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Haze vs DCP + CLAHE</p><div class="neg"></div><div class="pos"><div class="bar b-violet" style="width:45%"></div></div><p class="val">+0.54</p></div>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Haze vs Narla 2025</p><div class="neg"></div><div class="pos"><div class="bar b-violet" style="width:28.3%"></div></div><p class="val">+0.34</p></div>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Sea vs Ancuti 2018</p><div class="neg"></div><div class="pos"><div class="bar b-violet" style="width:66.7%"></div></div><p class="val">+0.80</p></div>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Tank vs Ancuti 2018</p><div class="neg"><div class="bar b-violet" style="width:68.3%"></div></div><div class="pos"></div><p class="val">−0.82</p></div>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Half lens vs Ye and Ma</p><div class="neg"></div><div class="pos"><div class="bar b-violet" style="width:17.5%"></div></div><p class="val">+0.21</p></div>
-<div class="row" style="grid-template-columns:280px 1fr 1fr 100px"><p class="lab">Whole lens vs Ye and Ma</p><div class="neg"><div class="bar b-violet" style="width:13.3%"></div></div><div class="pos"></div><p class="val">−0.16</p></div>
-</div>
-<div class="chart">
-<p class="small">theoretically better inverse, gain in dB (scale ±3.5)</p>
-<div class="legend"><div class="key"><div class="swatch b-orange"></div><p class="small">made-up (model exact)</p></div><div class="key"><div class="swatch b-teal"></div><p class="small">real</p></div></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab">Haze, 3 steps</p><div class="neg"></div><div class="pos"><div class="bar b-orange" style="width:19.4%"></div></div><p class="val">+0.68</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab sub">real</p><div class="neg"><div class="bar b-teal" style="width:1.4%"></div></div><div class="pos"></div><p class="val">−0.05</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab">Haze, 1 step</p><div class="neg"></div><div class="pos"><div class="bar b-orange" style="width:31.7%"></div></div><p class="val">+1.11</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab sub">real</p><div class="neg"></div><div class="pos"><div class="bar b-teal" style="width:9.1%"></div></div><p class="val">+0.32</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab">Plastic, part</p><div class="neg"></div><div class="pos"><div class="bar b-orange" style="width:39.4%"></div></div><p class="val">+1.38</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab sub">real</p><div class="neg"><div class="bar b-teal" style="width:86.6%"></div></div><div class="pos"></div><p class="val">−3.03</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab">Plastic, whole</p><div class="neg"></div><div class="pos"><div class="bar b-orange" style="width:9.4%"></div></div><p class="val">+0.33</p></div>
-<div class="row" style="grid-template-columns:220px 1fr 1fr 100px"><p class="lab sub">real</p><div class="neg"><div class="bar b-teal" style="width:11.7%"></div></div><div class="pos"></div><p class="val">−0.41</p></div>
-</div>
-</div>
-
-<div class="plain"><p><b>In plain words.</b> Our pipelines match or beat the published ones on real haze. Mathematically better inverses only help on computer-made pictures: on real ones the model is the limit.</p></div>
+<div class="plain"><p><b>In plain words.</b> Computer-made pictures are a good stand-in only when they copy the real mechanism (drops that hide patches, a mild blur).</p></div>
 </section>
 
 <section id="ceiling">
 <p class="eyebrow">HOW FAR FROM THE BEST POSSIBLE?</p>
 <h2>13 to 26 dB separate our best chains from the true inverse</h2>
 <div class="cols" style="grid-template-columns:3fr 2fr">
-<div class="chart withaxis" style="gap:14px">
+<div class="chart" style="gap:14px">
 <p class="soft" style="font-size:24px">PSNR, dB (scale 0 to 50), made-up pictures where t and A are known</p>
 <div class="row1"><p class="lab" style="color:#1F2937">Haze, true inverse</p><div class="track" style="background:#ECE8DE"><div class="bar b-grey" style="width:61.8%"></div></div><p class="val" style="color:#4A5568">30.9</p></div>
 <div class="row1"><p class="lab" style="color:#1F2937">Haze, our best</p><div class="track" style="background:#ECE8DE"><div class="bar" style="width:27%; background:#1F6F7F"></div></div><p class="val" style="color:#4A5568">13.5</p></div>
@@ -480,11 +339,12 @@ section::after{bottom:36px}
 <div class="col">
 <p>The ceiling formula is exact where the damage is affine: water <b>predicted 45.9, measured 46.1 dB</b>.</p>
 <p>The inverse multiplies every glow error by 1/t; in 6 of 18 heavy hazes half the pixels have t &lt; 0.0055, so the information is gone.</p>
+<p style="font-size:28px">Our pipelines still beat the published orders on real haze by 0.2 to 0.5 dB; mathematically better inverses help only made-up pictures.</p>
 <p class="hi" style="font-size:36px">The limit is estimating t and A, not the number of steps.</p>
 </div>
 </div>
 
-<div class="plain"><p><b>In plain words.</b> Even with perfect steps we are far from the best possible result, because t and A must be guessed from a single photo. Better guesses, not more steps, would close the gap.</p></div>
+<div class="plain"><p><b>In plain words.</b> Even perfect steps stay far from the best possible, because t and A must be guessed from one photo. Better guesses, not more steps, would close the gap.</p></div>
 </section>
 
 <section id="conclusions">
@@ -517,6 +377,6 @@ const S=[...document.querySelectorAll('section')];let i=0;
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);S.forEach(s=>s.style.transform=`translate(-50%,-50%) scale(${k})`)}
 function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));history.replaceState(null,'','#'+(i+1))}
 if(!matchMedia('print').matches){document.body.classList.add('screen');fit();show((parseInt(location.hash.slice(1))||1)-1);addEventListener('resize',fit)}
-addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);if(e.key==='f')document.documentElement.requestFullscreen();if(e.key==='Home')show(0);if(e.key==='End')show(S.length-1)});
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);if(e.key==='f')document.documentElement.requestFullscreen()});
 addEventListener('click',e=>show(i+(e.clientX>innerWidth/2?1:-1)));
 </script></body></html>

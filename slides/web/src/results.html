@@ -1,0 +1,25 @@
+<section id="results">
+<p class="eyebrow">WHAT WORKS · REAL PICTURES</p>
+<h2>Only haze is clearly repairable; DCP fails wherever its assumption fails</h2>
+<div class="cols-wide" style="grid-template-columns:5fr 2fr">
+<div class="chart">
+<div class="legend"><div class="key"><div class="swatch b-teal"></div><p class="small">best single method</p></div><div class="key"><div class="swatch b-orange"></div><p class="small">DCP</p></div><p class="small">gain over doing nothing, dB · scale ±10</p></div>
+<div class="row"><p class="lab">Haze, 185</p><div class="neg"></div><div class="pos"><div class="bar b-teal" style="width:27.6%"></div></div><p class="val">+2.76</p></div>
+<div class="row"><p class="lab"></p><div class="neg"></div><div class="pos"><div class="bar b-orange" style="width:15.8%"></div></div><p class="val">+1.58</p></div>
+<div class="row"><p class="lab">Tank water, 120</p><div class="neg"></div><div class="pos"><div class="bar b-teal" style="width:1%"></div></div><p class="val">+0.10</p></div>
+<div class="row"><p class="lab"></p><div class="neg"><div class="bar b-orange" style="width:72.2%"></div></div><div class="pos"></div><p class="val">−7.22</p></div>
+<div class="row"><p class="lab">Raindrops, 58</p><div class="neg"><div class="bar b-teal" style="width:1.1%"></div></div><div class="pos"></div><p class="val">−0.11</p></div>
+<div class="row"><p class="lab"></p><div class="neg"><div class="bar b-orange" style="width:95.3%"></div></div><div class="pos"></div><p class="val">−9.53</p></div>
+<div class="row"><p class="lab">Plastic, half lens</p><div class="neg"><div class="bar b-teal" style="width:2.7%"></div></div><div class="pos"></div><p class="val">−0.27</p></div>
+<div class="row"><p class="lab"></p><div class="neg"><div class="bar b-orange" style="width:43.3%"></div></div><div class="pos"></div><p class="val">−4.33</p></div>
+<div class="row"><p class="lab">Plastic, whole lens</p><div class="neg"></div><div class="pos"><div class="bar b-teal" style="width:3%"></div></div><p class="val">+0.30</p></div>
+<div class="row"><p class="lab"></p><div class="neg"><div class="bar b-orange" style="width:30.2%"></div></div><div class="pos"></div><p class="val">−3.02</p></div>
+</div>
+<div class="col">
+<p><b>Haze:</b> fusion after DCP +2.76 dB, DCP then CLAHE +2.61.</p>
+<p><b>Tank water, raindrops, half-covered plastic:</b> nothing beats doing nothing.</p>
+<p><b>DCP</b> loses 3 to 10 dB where its assumption (bright glow, dark pixels) does not hold.</p>
+</div>
+</div>
+<aside>Each medium has two bars: the best existing single method (teal) and DCP (orange). Bars left of the line make the picture worse than leaving it alone.</aside>
+</section>
