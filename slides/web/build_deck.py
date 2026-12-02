@@ -104,7 +104,7 @@ NEW["contributions"] = f"""<section id="contributions"><p class="eyebrow">INDIVI
 {person("Shaik Areesh", "2026909008", "water and glass end to end", ["Water and milky-water models, tank (TUB) experiments, colour-correction pipeline", "Raindrop model and raindrop experiments", "Code clean-up: pruned the noisy sweeps and chains"])}
 {person("Sri Harshit K", "2024102022", "plastic end to end", ["Plastic photographs: outdoor half / whole lens, indoor 1 and 2 layers", "Evaluation script for the photographs, alignment and scoring", "Partial-coverage model, adaptive sharpening, generalisation check"])}
 </div>
-<p class="small">AI assistance: Claude (Anthropic) helped write code and text under our direction; the full logs are in the repository (chat_history/).</p>
+<div class="ailine"><p><b>Claude Code (AI assistant):</b> implemented most of the code, analysis and writing at our request. We chose the data, the pipelines, the synthetic and real experiments, and tested every result. Logs: chat_history/ in the repository.</p></div>
 </section>"""
 
 NEW["problem"] = f"""<section id="problem"><p class="eyebrow">PROBLEM STATEMENT</p>
@@ -178,7 +178,7 @@ PLAIN = {
 # ---------------------------------------------------------------- speaker notes (about 125 words a minute)
 NOTES = {
  "cover": (8, "Good morning. Our project is: seeing through haze, water, glass and plastic."),
- "contributions": (35, "First, who did what. All three of us planned the synthetic models together, took the plastic photos together, and planned the real experiments together. Then each of us owned media end to end. Noel collected most datasets and did haze. Areesh did water and raindrops, and cleaned up the code. Harshit did plastic: the photos, their evaluation, and our adaptive sharpening. We used Claude as a coding and writing assistant; the logs are in our repository."),
+ "contributions": (35, "First, who did what. All three of us planned the synthetic models together, took the plastic photos together, and planned the real experiments together. Then each of us owned media end to end. Noel collected most datasets and did haze. Areesh did water and raindrops, and cleaned up the code. Harshit did plastic: the photos, their evaluation, and our adaptive sharpening. Most of the code and writing was done by Claude, an AI assistant, at our request; we chose the data, the pipelines and the experiments, and tested the results. The logs are in our repository."),
  "problem": (35, "The problem. A photo is spoiled by something in front of the camera: fog, muddy water, rain on a window, or a plastic sheet. Given just one such photo, can we restore it using only classical image processing, no deep learning, and which method suits which medium? And second: do computer-made test pictures rank the methods the same way real photos do?"),
  "motivation": (30, "Why does it matter? Cars, drones and CCTV must see in fog and rain. Underwater inspection works in murky water. Everyday cameras sit behind dirty or scratched plastic. Classical methods are cheap, need no training data, and are explainable. And most methods are only tested on synthetic pictures, so we wanted to check if that is trustworthy."),
  "equation": (45, "One equation covers all four media. The picture we see is part of the clean scene, t times J, plus some glow from the medium, A times one minus t. For haze, t falls with distance. For water, each colour has its own t, and red disappears first. Raindrops hide small patches. Plastic also blurs. If we knew t and A we could simply reverse it. The real difficulty is that t and A are unknown and must be guessed from one photo."),
@@ -242,6 +242,7 @@ img.figure{width:auto!important;max-width:100%;align-self:center;background:none
 .mcard.res{background:#EAF2F1;border-color:#A9CFC9}
 .mh{font-size:22px;font-weight:600;color:var(--teal);letter-spacing:1px}
 .mt{font-size:25px;line-height:1.35;color:#1F2937}
+.ailine{background:#F3EEFA;border-left:8px solid #6B58B0;border-radius:10px;padding:12px 24px}.ailine p{font-size:26px;line-height:1.35}
 .together{background:#EAF2F1;border-left:8px solid var(--teal);border-radius:10px;padding:14px 24px}.together p{font-size:28px}
 .people{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;flex:1}
 .person{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:22px 26px;display:flex;flex-direction:column;gap:6px}

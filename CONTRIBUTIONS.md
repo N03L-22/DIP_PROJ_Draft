@@ -11,5 +11,9 @@ and planned and reviewed the real-data experiments. Each member then owned media
 
 **Shared:** the made-up models, the plastic photographs, the real-data experiment plan, the conclusions and the presentation.
 
-**AI assistance:** Claude Code (Anthropic) wrote most of the code and text under the team's direction. The session logs are in
-[`chat_history/`](chat_history/); commits made with it carry a `Co-Authored-By: Claude` line.
+**Implementation and AI assistance:** the team chose the data, the pipelines to try, the made-up and real experiments, and
+tested every result; Claude Code (Anthropic) implemented most of the code, analyses and text at the team's request. The commit
+history records this: Claude is the author of most commits, each member is the author of the commits that are mainly theirs
+(Areesh's clean-up branch, Harshit's photographs and their evaluation, Noel's data set-up and real-data runs), and every commit
+lists the others as co-authors; Noel's account committed them all, since the sessions ran on his machine.
+The session logs are in [`chat_history/`](chat_history/).

@@ -1,6 +1,6 @@
 # Speaker guide: Seeing Through Haze, Water, Glass and Plastic
 
-**Total: 9:18 for 17 slides, 889 spoken words.** At a typical Indian-English presenting pace of about 120 to 130 words a minute the words take about 7 minutes; the rest of the 9:18 is for pointing at pictures, pauses and slide changes. The script uses short sentences and everyday words; say it in your own words rather than reading it.
+**Total: 9:18 for 17 slides, 909 spoken words.** At a typical Indian-English presenting pace of about 120 to 130 words a minute the words take about 7 minutes; the rest of the 9:18 is for pointing at pictures, pauses and slide changes. The script uses short sentences and everyday words; say it in your own words rather than reading it.
 
 **The slot is strictly 10 minutes;** this script runs about 9 minutes, leaving a margin. Each member presents the work they own; the slides themselves do not say who presents what.
 
@@ -18,9 +18,9 @@
 Good morning. Our project is: seeing through haze, water, glass and plastic.
 
 ## Slide 2 · Shared phases, one owner per medium  
-*Noel Alex Jacob · 0:08 to 0:43 (35 s, 76 words)*
+*Noel Alex Jacob · 0:08 to 0:43 (35 s, 96 words)*
 
-First, who did what. All three of us planned the synthetic models together, took the plastic photos together, and planned the real experiments together. Then each of us owned media end to end. Noel collected most datasets and did haze. Areesh did water and raindrops, and cleaned up the code. Harshit did plastic: the photos, their evaluation, and our adaptive sharpening. We used Claude as a coding and writing assistant; the logs are in our repository.
+First, who did what. All three of us planned the synthetic models together, took the plastic photos together, and planned the real experiments together. Then each of us owned media end to end. Noel collected most datasets and did haze. Areesh did water and raindrops, and cleaned up the code. Harshit did plastic: the photos, their evaluation, and our adaptive sharpening. Most of the code and writing was done by Claude, an AI assistant, at our request; we chose the data, the pipelines and the experiments, and tested the results. The logs are in our repository.
 
 ## Slide 3 · Undo what stands in front of the camera  
 *Noel Alex Jacob · 0:43 to 1:18 (35 s, 62 words)*
